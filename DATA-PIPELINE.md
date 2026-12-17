@@ -87,6 +87,10 @@ release (~8:30 AM ET). Using `2026-07` as the example month:
    (~3 s). It needs `data/metrics/country.parquet` from Stage 2 plus the
    statutory CSVs from `../../github/trade-war-redux-2025/` — refresh those
    there first if you want current announced-tariff lines.
+   The notebook stops unless the metrics carry the goods definition the live
+   tracker uses (`expected_goods`, `expected_renormalize`), which is still HS10
+   with the universe denominator. Change those two only to switch the live
+   series on purpose.
 10. **Deploy** — the notebook only writes
     `../TRI-tracker/data/tri-all-country-data.parquet` locally:
     ```powershell
