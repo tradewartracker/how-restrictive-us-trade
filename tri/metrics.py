@@ -169,3 +169,69 @@ def histogram_shares(panel: pd.DataFrame, weights: pd.DataFrame, codes: list[str
     s["bin_lo"] = edges[s["bin"]]
     s["bin_hi"] = edges[s["bin"] + 1]
     return s.rename(columns={"time": "date"})[["date", "bin", "bin_lo", "bin_hi", "share", "value", "total"]]
+
+
+# --- decomposition -------------------------------------------------------------
+def variance_decomposition(country: pd.DataFrame, weights: pd.DataFrame, codes: list[str],
+                           renormalize: str = "universe") -> pd.DataFrame:
+    """TRI² = mean² + variance, month × country, with the aggregate's variance
+    split between and within countries.
+
+    In percentage points squared, for the aggregate over ``codes`` (the ``ALL``
+    row of :func:`country_metrics`) with country shares s_c of the weight base:
+
+        TRI²    = mean² + between + within
+        between = Σ_c s_c (mean_c - mean)²     dispersion of the country-average tariffs
+        within  = Σ_c s_c V_c                  dispersion of tariffs inside each country
+
+    which follows from TRI² = Σ_c s_c TRI²_c and mean = Σ_c s_c mean_c. Country
+    rows carry their share (``weight_share``) and their two terms
+    (``between_contrib``, ``within_contrib``); the ALL row carries the sums
+    (``between``, ``within``) and ``between_share`` = between / variance.
+    Everything else is NaN on the rows it does not apply to.
+
+    With ``renormalize="universe"`` the shares are the countries' shares of the
+    weight period's import value; with ``"present"`` they are month-specific
+    (the weight of the goods present that month), so the identities hold
+    exactly under either denominator.
+    """
+    if renormalize not in RENORMALIZE_MODES:
+        raise ValueError(f"renormalize must be one of {RENORMALIZE_MODES}, got {renormalize!r}")
+    is_all = country["CTY_CODE"] == "ALL"
+    per, agg = country[~is_all].copy(), country[is_all].copy()
+    if per.empty or agg.empty:
+        raise ValueError("the country frame must carry both the ALL row and the country rows")
+
+    W = weights[weights["CTY_CODE"].isin(codes)].groupby("CTY_CODE", observed=True)["weight"].sum()
+    share = per["CTY_CODE"].map(W).to_numpy(dtype="float64")
+    if np.isnan(share).any():
+        raise ValueError("a country in the metrics has no weight; codes and weights disagree")
+    if renormalize == "present":
+        share = share * per["weight_coverage"].to_numpy(dtype="float64")
+    per["weight_share"] = share
+    per["weight_share"] = per["weight_share"] / per.groupby("date")["weight_share"].transform("sum")
+    agg["weight_share"] = 1.0
+
+    for d in (per, agg):
+        tri = 100 * d["sqrtariff"].to_numpy(dtype="float64")
+        mean = 100 * d["meanweighted"].to_numpy(dtype="float64")
+        d["tri2"] = tri * tri
+        d["mean2"] = mean * mean
+        d["variance"] = d["tri2"] - d["mean2"]
+        d["variance_share"] = d["variance"] / d["tri2"]
+        d["tri_over_mean"] = d["sqrtariff"] / d["meanweighted"]
+
+    agg_mean = agg.set_index("date")["meanweighted"]
+    dev = 100 * (per["meanweighted"] - per["date"].map(agg_mean)).to_numpy(dtype="float64")
+    per["between_contrib"] = per["weight_share"].to_numpy(dtype="float64") * dev * dev
+    per["within_contrib"] = per["weight_share"].to_numpy(dtype="float64") * per["variance"].to_numpy(dtype="float64")
+    sums = per.groupby("date")[["between_contrib", "within_contrib"]].sum()
+    agg["between"] = agg["date"].map(sums["between_contrib"])
+    agg["within"] = agg["date"].map(sums["within_contrib"])
+    agg["between_share"] = agg["between"] / agg["variance"]
+
+    cols = ["date", "CTY_CODE", "CTY_NAME", "sqrtariff", "meanweighted", "weight_share",
+            "tri2", "mean2", "variance", "variance_share", "tri_over_mean",
+            "between_contrib", "within_contrib", "between", "within", "between_share"]
+    out = pd.concat([agg, per], ignore_index=True).reindex(columns=cols)
+    return out.sort_values(["date", "CTY_CODE"], kind="stable").reset_index(drop=True)

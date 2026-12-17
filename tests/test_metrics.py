@@ -62,3 +62,42 @@ def test_aggregate_identity_real_data():
         per = grp[grp["CTY_CODE"] != "ALL"].set_index("CTY_CODE")["sqrtariff"]
         lhs, rhs = allc ** 2, (shares.loc[per.index] * per ** 2).sum()
         assert lhs > 0 and np.isclose(lhs, rhs, rtol=1e-10), (date, lhs, rhs)
+
+
+def test_variance_decomposition_toy():
+    p = _toy_panel()
+    w = weight_table(p, year=2024, mode="january")
+    d = M.variance_decomposition(M.country_metrics(p, w, ["A", "B"]), w, ["A", "B"])
+    assert np.allclose(d["tri2"], d["mean2"] + d["variance"])
+    allc = d[d["CTY_CODE"] == "ALL"].set_index("date")
+    per = d[d["CTY_CODE"] != "ALL"]
+    jan = pd.Timestamp("2024-01-01")
+    pj = per[per["date"] == jan].set_index("CTY_CODE")
+    # January weights: A = 100 + 300, B = 200 + 100; the universe shares do not change when g3 vanishes
+    assert np.isclose(pj.loc["A", "weight_share"], 400 / 700) and np.isclose(pj.loc["B", "weight_share"], 300 / 700)
+    assert np.allclose(per.groupby("date")["weight_share"].sum(), 1.0)
+    # by hand, January: mean_A = .025, mean_B = 70/300; between = Σ s_c (100 (mean_c - mean))²
+    mean = 400 / 700 * 0.025 + 300 / 700 * (70 / 300)
+    between = 400 / 700 * (100 * (0.025 - mean)) ** 2 + 300 / 700 * (100 * (70 / 300 - mean)) ** 2
+    assert np.isclose(allc.loc[jan, "between"], between)
+    # the identities, every month
+    by_date = per.groupby("date")
+    assert np.allclose(allc["tri2"], (per["weight_share"] * per["tri2"]).groupby(per["date"]).sum())
+    assert np.allclose(allc["meanweighted"], (per["weight_share"] * per["meanweighted"]).groupby(per["date"]).sum())
+    assert np.allclose(allc["variance"], allc["between"] + allc["within"])
+    assert np.allclose(allc["between"], by_date["between_contrib"].sum())
+    assert np.allclose(allc["within"], by_date["within_contrib"].sum())
+    assert allc["between_share"].between(0, 1).all()
+
+
+@pytest.mark.skipif(not (config.METRICS_DIR / "decomposition.parquet").exists(), reason="metrics not built")
+def test_variance_decomposition_committed():
+    """The committed decomposition file satisfies the identities to rounding."""
+    d = pd.read_parquet(config.METRICS_DIR / "decomposition.parquet")
+    allc = d[d["CTY_CODE"] == "ALL"].set_index("date")
+    per = d[d["CTY_CODE"] != "ALL"]
+    assert np.allclose(d["tri2"], d["mean2"] + d["variance"], rtol=1e-10)
+    assert np.allclose(per.groupby("date")["weight_share"].sum(), 1.0, rtol=1e-10)
+    assert np.allclose(allc["tri2"], (per["weight_share"] * per["tri2"]).groupby(per["date"]).sum(), rtol=1e-10)
+    assert np.allclose(allc["variance"], allc["between"] + allc["within"], rtol=1e-10)
+    assert (allc["between"] > 0).all() and (allc["within"] > 0).all()

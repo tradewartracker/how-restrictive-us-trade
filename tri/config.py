@@ -58,4 +58,7 @@ HIST_BIN_EDGES = np.linspace(-0.01, 50, 11)     # tariff histogram, percent
 
 # --- policy events (vertical lines on the time-series plots) -----------------
 LIBERATION_DAY = pd.Timestamp("2025-04-02")
-IEEPA_RULING = pd.Timestamp("2026-02-20")        # Supreme Court strikes down the IEEPA tariffs -- confirm the exact date
+# Dates per the policy registry in ../../github/trade-war-redux-2025 (README, TARIFF_ACTIONS).
+IEEPA_RULING = pd.Timestamp("2026-02-20")        # Supreme Court rules IEEPA does not authorize tariffs (V.O.S. Selections v. United States); IEEPA duties revoked
+SECTION_122_START = pd.Timestamp("2026-02-24")   # 10% universal Section 122 surcharge replaces them; USMCA-compliant Canada/Mexico goods exempt
+SECTION_122_END = pd.Timestamp("2026-07-23")     # last day of the 150-day surcharge; Section 301 forced-labor duties start the next day

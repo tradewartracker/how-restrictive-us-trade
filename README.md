@@ -41,6 +41,7 @@ tests/                    the refactor gate (reproduces tests/baseline-2026-07/)
 TRI-all-country.ipynb     read data/metrics, check, draw the histograms and country panels
 TRI-sector.ipynb          ... the sector panels
 TRI-composition.ipynb     ... the end-use panel
+TRI-decomposition.ipynb   ... TRI² = mean² + variance, the variance split between and within countries
 TRI-tracker-update.ipynb  ... the daily series for the tracker app
 data/
   imports-hs10/           the 33 input files, built by ../trade-data (30 countries + EU + USMCA + TOTAL)

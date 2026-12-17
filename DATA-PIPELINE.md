@@ -68,10 +68,10 @@ release (~8:30 AM ET). Using `2026-07` as the example month:
    `table-sector.tex`. The comparison month for the `twofour` macros defaults
    to the same month of the weight year (`--comparison` to override).
 7. Set `target_date = "2026-07"` in **`TRI-all-country.ipynb`**,
-   **`TRI-sector.ipynb`**, **`TRI-composition.ipynb`**; Run All (about 5 s
-   each). Their check cells refuse to plot if the metrics manifest is not at
-   the target month or was built with a different weight mode. Figures land
-   in `paper/figures/`.
+   **`TRI-sector.ipynb`**, **`TRI-composition.ipynb`**,
+   **`TRI-decomposition.ipynb`**; Run All (about 5 s each). Their check
+   cells refuse to plot if the metrics manifest is not at the target month or
+   was built with a different weight mode. Figures land in `paper/figures/`.
 8. Paper gotchas:
    - `paper/how-restrictive-us-tradepolicy.tex` hardcodes the histogram-panel
      months only through the notebook (`panel_months` in the panel cell) and
@@ -141,6 +141,7 @@ data/imports-hs10/*data-current.parquet           ← 33 files: one per country 
        │              TRI-all-country.ipynb          ──▶ histograms, country panel
        │              TRI-sector.ipynb               ──▶ sector panels
        │              TRI-composition.ipynb          ──▶ end-use panel (not in the paper)
+       │              TRI-decomposition.ipynb        ──▶ decomposition table and panels
        │
        └──▶ [Stage 4] TRI-tracker-update.ipynb ──▶ ../TRI-tracker/data/tri-all-country-data.parquet
                     (+ external statutory CSVs        (feeds the Heroku Bokeh app)
@@ -159,7 +160,7 @@ One definition of everything the measures depend on:
 | `tri/config.py` | paths, the 30- and 20-country lists, weight year and mode, sector exclusions, histogram bins, policy-event dates |
 | `tri/load.py` | `load_entity` (one source file, typed), `load_panel` |
 | `tri/weights.py` | `weight_table`: import value per (country, HS10) over the weight period — `annual` (default) or `january` (reproduces the pre-2026-09 notebooks; tests only) |
-| `tri/metrics.py` | `country_metrics`, `sector_metrics`, `enduse_metrics`, `histogram_shares`, `sector_shares`; the formulas are in the module docstring |
+| `tri/metrics.py` | `country_metrics`, `sector_metrics`, `enduse_metrics`, `histogram_shares`, `sector_shares`, `variance_decomposition`; the formulas are in the docstrings |
 | `tri/tex.py` | the macro and table writers |
 | `tri/plot.py` | policy-event lines, histogram drawing, house style |
 | `tri/hs2_names.py` | HS2 chapter names for the sector table |
@@ -180,11 +181,19 @@ weight in 2024 (`config.RENORMALIZE_DEFAULT = "universe"`; a good absent in
 month *t* counts as tariff-free); `--renormalize present` divides by the
 present goods instead. `weight_coverage` is the ratio of the two.
 
+The decomposition file (`tri/metrics.py: variance_decomposition`) writes
+TRI² = mean² + V in percentage points squared and, for ALL COUNTRIES, splits
+V = Σ s_c (mean_c − mean)² + Σ s_c V_c: the dispersion of country-average
+tariffs (*between*) plus the dispersion inside countries (*within*), with
+s_c the country's share of the weight base. `TRI-decomposition.ipynb`
+presents it.
+
 **Tests:** `tests/test_reproduce.py` is the refactor gate — in `january`
 weight mode the scripts must reproduce `tests/baseline-2026-07/` (the notebook
 pipeline's last outputs, tag `pre-refactor-2026-07`) to 1e-12, and the four
 `.tex` fragments line for line. `tests/test_metrics.py` checks the formulas on
-a toy panel and the identity TRI²(all) = Σ share × TRI²(country) on real data.
+a toy panel the identity TRI²(all) = Σ share × TRI²(country) on real data, and the
+decomposition identities on the toy panel and on the committed file.
 
 ---
 
@@ -200,6 +209,7 @@ is NaN. If a check fails, rerun Stage 2.
 | `TRI-all-country.ipynb` | `country.parquet`, `histogram.parquet` | `{month}-histogram`, `panel-histograms`, `mexico-`/`china-tariffs`, `panel-tariffs`; Canada/Mexico plot-data CSVs |
 | `TRI-sector.ipynb` | `sector.parquet`, `sector-shares.parquet` | `hs61-tariffs`, `panel-top-sector-tariffs` |
 | `TRI-composition.ipynb` | `enduse.parquet` | end-use panel (savefig commented out; not in the paper) |
+| `TRI-decomposition.ipynb` | `decomposition.parquet` | the key-months table of TRI² = mean² + between + within; `decomposition-variance`, `panel-decomposition`, `decomposition-country-means` |
 | `TRI-tracker-update.ipynb` | `country.parquet` + statutory CSVs from `../../github/trade-war-redux-2025/` | `../TRI-tracker/data/tri-all-country-data.parquet` |
 
 **Retired** (kept for history; superseded):
@@ -228,7 +238,7 @@ is NaN. If a check fails, rerun Stage 2.
 | `data/metrics/sector-shares.parquet` | HS2 chapters ranked by 2024 value, with share of all imports | `scripts/build_metrics.py` |
 | `data/metrics/enduse.parquet` | month × BEC end use (CONS/CAP/INT), over the 20 partners | `scripts/build_metrics.py` |
 | `data/metrics/histogram.parquet` | month × tariff bin → share of import value (the 30) | `scripts/build_metrics.py` |
-| `data/metrics/decomposition.parquet` | month × country: TRI², mean², variance, variance share, TRI/mean | `scripts/build_metrics.py` |
+| `data/metrics/decomposition.parquet` | month × country: TRI², mean², variance, variance share, TRI/mean, weight share; the ALL row's variance split between and within countries | `scripts/build_metrics.py` |
 | `data/metrics/metrics-manifest.json` | weight mode, renormalisation, last month, row counts, min coverage | `scripts/build_metrics.py` |
 | `paper/results.tex`, `results-sector.tex`, `table.tex`, `table-sector.tex` | the paper's generated pieces | `scripts/build_paper_inputs.py` |
 | `../TRI-tracker/data/tri-all-country-data.parquet` | Daily tariff series feeding the Heroku app | Stage 4 |
