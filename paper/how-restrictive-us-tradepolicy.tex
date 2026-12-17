@@ -93,6 +93,8 @@ bottom = 2mm%,
 
 \input{results-sector.tex}
 
+\input{results-sources.tex}
+
 \begin{document}
 
 
@@ -106,7 +108,7 @@ bottom = 2mm%,
 
 \vspace{0.5cm}
 
-September 2026
+December 2026
 
 \vspace{0.5cm}
 
@@ -119,7 +121,10 @@ Most Recent Data: \textbf{\currentdate{}}
 
 ABSTRACT ------------------------------------------------------------------------------------------------------------
 
-This short note computes Trade Restrictiveness Index measures for current U.S. trade policy. Building on the ideas of \citet{anderson1996new, anderson2005measuring}, the Trade Restrictiveness Index is the uniform tariff that leaves the U.S. consumer as well off as under actual policy. As of \currentdate{}, U.S. trade policy is twice as restrictive as headline tariff numbers suggest. The Trade Restrictiveness Index is \rmsValuetwofive{}  percent, which stands in contrast to the \simpleMeanValuetwofive{} percent average tariff rate. Trade policy towards Canada and Mexico is two to three times more restrictive than average tariff rates suggest. Sectoral analysis shows that the restrictiveness is concentrated in vehicles, machinery, and electrical equipment.
+This short note computes Trade Restrictiveness Index measures for current U.S. trade policy. Building on the ideas of \citet{anderson1996new, anderson2005measuring}, the Trade Restrictiveness Index is the uniform tariff that leaves the U.S. consumer as well off as under actual policy. As of \currentdate{}, U.S. trade policy is \TRItoaverage{} times as restrictive as headline tariff numbers suggest. The Trade Restrictiveness Index is \rmsValuetwofive{}  percent, which stands in contrast to the \simpleMeanValuetwofive{} percent average tariff rate.
+% Claude wrote this
+Trade policy towards Canada and Mexico is \canadaTRItoaverage{} and \mexicoTRItoaverage{} times as restrictive, respectively, as average tariff rates suggest. Sectoral analysis shows that restrictiveness is highest in steel and aluminum products, with TRIs above 40 percent.
+% end Claude
 
 ------------------------------------------------------------------------------------------------------------------------------
 \vspace{0.25cm}
@@ -142,13 +147,21 @@ Keywords: Tariffs, U.S. Trade Policy, Trade Restrictiveness Index
 
 \subsection*{Introduction}
 
-Since January 2025, trade policy in the U.S. has changed dramatically with large and heterogeneous increases in tariff rates. This short note asks the following question: How restrictive is current U.S. trade policy? My answer is that it is roughly twice as restrictive as the headline average tariff statistics suggest.
+Since January 2025, trade policy in the U.S. has changed dramatically with large and heterogeneous increases in tariff rates.
+% Claude wrote this
+Tariffs have come down from their peak in \peakdate{}, but they remain well above their 2024 levels.
+% end Claude
+This short note asks the following question: How restrictive is current U.S. trade policy? My answer is that it is about \TRItoaverage{} times as restrictive as the headline average tariff statistics suggest.
 
 Two features of current policy make averages misleading. First, the heterogeneity in tariff rates---both across countries and products---means that averages will understate the overall restrictiveness of U.S. trade policy. The reason is that the deadweight loss from a tariff increases with the \emph{square} of the tariff rate, not linearly. This implies that, in aggregate, two tariff regimes with the same average tariff but differences in the variance of tariffs have different economic consequences. Put simply: a few very high tariffs create more distortions than many moderate tariffs with the same average rate.
 
 To address this challenge, I utilize the ideas of \citet{anderson1996new, anderson2005measuring}, who index how restrictive trade policy is by the uniform tariff that, when applied to all goods, leaves the U.S. consumer as well off as under the actual, heterogeneous tariffs. In general, implementing this approach is not a trivial task and requires a full general-equilibrium model. Instead, I employ the quadratic approximation developed by \citet{feenstra1995estimating} and \citet*{keeNicitaOlarreaga2009}, resulting in an easily implementable measure of trade restrictiveness which is the trade-weighted, root-mean-square of tariffs. \citet{irwin2010trade} applies this framework to historical U.S. tariffs; I extend the approach to current U.S. trade policy.
 
-The second challenge is the following---what \emph{is} U.S. trade policy? The issue is that a simple, numerical statement about the tariff is sometimes not possible. For example, whether a U.S. importer from Mexico faces a tariff depends upon whether that importer has shown that the product is covered under the United States-Mexico-Canada Trade Agreement (USMCA). As another example, many products imported from Brazil are tariffed or not depending upon whether they ultimately go into civilian aircraft. The steel and aluminum tariffs extend to derivative products, but only their steel and aluminum content is tariffable. And the list goes on.
+The second challenge is the following---what \emph{is} U.S. trade policy? The issue is that a simple, numerical statement about the tariff is sometimes not possible. For example, whether a U.S. importer from Mexico faces a tariff depends upon whether that importer has shown that the product is covered under the United States-Mexico-Canada Trade Agreement (USMCA). As another example, many products imported from Brazil are tariffed or not depending upon whether they ultimately go into civilian aircraft.
+% Claude wrote this
+The steel and aluminum tariffs extend to derivative products, but the rate depends on which list the product is on, how much metal it contains, and where that metal was melted or smelted. These rules also change. Before April 2026, many derivative products paid the tariff only on their metal content; now they pay it on their full value.
+% end Claude
+And the list goes on.
 
 To address this concern, I infer applied tariffs from data on duties collected, rather than constructing statutory tariffs. Specifically, I use the public Census trade data, which reports duty collected and values at the 10-digit Harmonized System level, by country. This approach allows me to infer the \emph{de facto} applied tariff rate for each product-country pair. This is in contrast to trying to measure the \emph{de jure} tariffs by following the announced statutes and then making assumptions about how they might be implemented.\footnote{\citet{tracker} (\url{https://www.tradewartracker.com}) or \citet{budgetlab2025tariffs} are examples that try and construct estimates of the weighted average tariff given the announced statutes.}
 
@@ -156,7 +169,10 @@ Using the de facto tariffs, I compute trade restrictiveness indices in aggregate
 
 The second important result is that for certain countries, U.S. trade policy is significantly more restrictive than what it appears to be. Canada and Mexico are the most important examples, with trade restrictiveness indices of \canadarmsValuetwofive{} and \mexicormsValuetwofive{} percent, respectively. In contrast, average tariff rates are \canadasimpleMeanValuetwofive{} and \mexicosimpleMeanValuetwofive{} percent.
 
-The issue here is that most trade with these countries face zero tariffs under the USMCA, but the tariffs that are applied | concentrated on products like autos and metals | are important and create substantial distortions that averages fail to capture. I confirm this point by computing Sectoral TRIs and find that vehicles face a high level of trade restrictiveness equivalent to a uniform tariff of roughly \rmsValuetwofiveVehicles{} percent.
+The issue here is that most trade with these countries faces zero tariffs under the USMCA, but the tariffs that are applied | concentrated on products like autos and metals | are important and create substantial distortions that averages fail to capture.
+% Claude wrote this
+I confirm this point by computing sectoral TRIs: steel and aluminum products have TRIs above 40 percent, compared with roughly \rmsValuetwofiveVehicles{} percent for vehicles.
+% end Claude
 
 These distinctions matter for policy and future trade negotiations. Trade restrictiveness indices are used by international institutions to monitor trade policy and by negotiators to evaluate whether proposed concessions represent genuine liberalization or not. A country can lower average tariffs while maintaining a high TRI by offering reductions on low-volume products while keeping high tariffs on key sectors.  Current U.S. trade policy towards Canada and Mexico is a case in point. And the sectoral TRIs make clear that high tariffs are concentrated in specific sectors.
 
@@ -168,7 +184,7 @@ As discussed in \citet{keeNicitaOlarreaga2009}, the Anderson--Neary measure face
 
 \subsection{The Deadweight Loss of Tariffs}
 
-The environment considered is one in which there are many goods indexed $g=1,\dots,G$. The government levies ad valorem tariffs $\tau_{g,t}$ on each good, at date $t$. The framework applies to any definition of a ``good.'' In the empirical implementation, I define goods at the HS10-by-country level, treating the same product from different countries as distinct goods facing potentially different tariffs.
+The environment considered is one in which there are many goods indexed $g=1,\dots,G$. The government levies ad valorem tariffs $\tau_{g,t}$ on each good, at date $t$. The framework applies to any definition of a ``good.'' In the empirical implementation, I define goods at the HS8-by-country level, treating the same product from different countries as distinct goods facing potentially different tariffs.
 
 The goal is to summarize the entire vector $\{\tau_{g,t}\}_{g=1}^G$ with a \textbf{\emph{single}} uniform tariff rate $\hat{\tau}_{t}$, such that the uniform tariff has the same welfare impact as the structure of actual tariffs. To operationalize this idea, I employ a Harberger-style deadweight-loss formula, first for an individual good and then aggregated across all goods.
 
@@ -188,7 +204,7 @@ This deadweight loss calculation can then be expressed as a weighted average of 
 \begin{align}
 \Delta W_t \approx & \frac{1}{2} A_o \sum_{g=1}^G \omega_{g,o} \tau_{g,t}^2, \label{eq:dw_agg_weights} \\
 \nonumber \\
-\quad \mbox{where} \quad A_{o} \equiv \sum_{g'=1}^G \theta_{g',o} M_{g',o} &\quad \mbox{and} \quad \omega_g \equiv \frac{\theta_{g,o} M_{g,o}}{\sum\limits_{g'=1}^G \theta_{g',o} M_{g',o}}. \nonumber
+\quad \mbox{where} \quad A_{o} \equiv \sum_{g'=1}^G \theta_{g',o} M_{g',o} &\quad \mbox{and} \quad \omega_{g,o} \equiv \frac{\theta_{g,o} M_{g,o}}{\sum\limits_{g'=1}^G \theta_{g',o} M_{g',o}}. \nonumber
 \end{align}
 The weights in (\ref{eq:dw_agg_weights}) reflect two issues: (i) how sensitive good $g$ is to a change in price | this is the elasticity $\theta_{g,o}$ part; and (ii) how important good $g$ is as measured by import expenditure $M_{g,o}$.
 
@@ -196,7 +212,7 @@ The weights in (\ref{eq:dw_agg_weights}) reflect two issues: (i) how sensitive g
 
 Following the Anderson--Neary logic, I want to find the uniform tariff | $\hat{\tau}_{t}$ | which leads to the same aggregate deadweight loss as in (\ref{eq:dw_agg_weights}). Under a uniform tariff, the deadweight loss is
 \begin{align}
-\Delta W^{uni}_t \approx \frac{1}{2} A_{o}\, \hat{\tau}_{t}^2.
+\Delta W^{uni}_t \approx \frac{1}{2} A_{o}\, \hat{\tau}_{t}^2,
 \label{eq:uniform_dw}
 \end{align}
 where the $A_{o}$ term is defined the same as in (\ref{eq:dw_agg_weights}). Then equating (\ref{eq:uniform_dw}) and (\ref{eq:dw_agg_weights}) gives
@@ -220,22 +236,22 @@ I'll contrast the TRI with two alternative tariff measures. The first one is the
 \bar{\tau}_{t} = \sum_{g=1}^G s_{g,o} \tau_{g,t}
 \label{eq:average_tariff}
 \end{equation}
-where the weights $s_g$ are the same as in the TRI measure in (\ref{eq:TRI2}). Throughout the rest of the paper, I'll refer to $\bar{\tau}$ in (\ref{eq:average_tariff}) as the mean weighted tariff.
+where the weights $s_{g,o}$ are the same as in the TRI measure in (\ref{eq:TRI2}). Throughout the rest of the paper, I'll refer to $\bar{\tau}$ in (\ref{eq:average_tariff}) as the mean weighted tariff.
 
-Under the assumption of common import demand elasticities, the mean weighted average tariff can also be interpreted as \citeapos{anderson2003mercantilist} Mercantilist Index of Trade Policy (MTRI). The MTRI answers the question: what uniform tariff would leave aggregate imports at their current level? As shown in \citet{keeNicitaOlarreaga2009}, the MTRI is just a weighted average tariffs where the weights are the same as discussed in (\ref{eq:dw_agg_weights}). And with common import demand elasticities, the weights are simply the import shares.
+Under the assumption of common import demand elasticities, the mean weighted average tariff can also be interpreted as \citeapos{anderson2003mercantilist} Mercantilist Index of Trade Policy (MTRI). The MTRI answers the question: what uniform tariff would leave aggregate imports at their current level? As shown in \citet{keeNicitaOlarreaga2009}, the MTRI is just a weighted average tariff where the weights are the same as discussed in (\ref{eq:dw_agg_weights}). And with common import demand elasticities, the weights are simply the import shares.
 
 The TRI connects with the mean weighted tariff through the following relationship
 \begin{align}
-\hat{\tau}_{t} = \bar{\tau}_{t}\sqrt{1 + \sigma_{\tau,t}^2}, \quad \mbox{where} \quad \sigma_{\tau,t}^2 = \sum\limits_{g=1}^G s_{g,o}\bigg(\frac{\tau_{g,t} - \bar{\tau_{t}}}{\bar{\tau_{t}}}\bigg)^2
+\hat{\tau}_{t} = \bar{\tau}_{t}\sqrt{1 + \sigma_{\tau,t}^2}, \quad \mbox{where} \quad \sigma_{\tau,t}^2 = \sum\limits_{g=1}^G s_{g,o}\bigg(\frac{\tau_{g,t} - \bar{\tau}_{t}}{\bar{\tau}_{t}}\bigg)^2
 \label{eq:TRI3}
 \end{align}
-where the $\sigma_{\tau,t}$ term is the import-weighted variance of tariffs, measured as percent deviations from the mean. This means that for a given average tariff, a regime with high tariff dispersion | such as one with many exemptions and a few very high rates | will be substantially more restrictive than the average suggests. As I discuss in Section \ref{sec:results1}, this is precisely the situation with current U.S. policy toward Canada and Mexico.
+where the $\sigma_{\tau,t}^2$ term is the import-weighted variance of tariffs, measured as percent deviations from the mean. This means that for a given average tariff, a regime with high tariff dispersion | such as one with many exemptions and a few very high rates | will be substantially more restrictive than the average suggests. As I discuss in Section \ref{sec:results1}, this is precisely the situation with current U.S. policy toward Canada and Mexico.
 
 Another commonly used metric is the total value of duties collected divided by the total value of imports or
 \begin{equation}
-\tilde{\tau}_{t} = \frac{\sum\limits_{g=1}^G M_{g,t}\tau_g}{\sum\limits_{g'=1}^G  M_{g',t}} \quad = \quad \sum_{g=1}^G s_{g,t} \tau_{g,t}. \label{eq:duty_tariff}
+\tilde{\tau}_{t} = \frac{\sum\limits_{g=1}^G M_{g,t}\tau_{g,t}}{\sum\limits_{g'=1}^G  M_{g',t}} \quad = \quad \sum_{g=1}^G s_{g,t} \tau_{g,t}. \label{eq:duty_tariff}
 \end{equation}
-I'll refer to $\tilde{\tau}$ as in (\ref{eq:duty_tariff}) as the duty / imports tariff rate. The last line makes clear that this is a weighted average tariff | just that the weights are varying with the date (the $s$'s are indexed by $t$, not the original pre-tariff point at $o$). While widely used, it is problematic because the weights will typically fall on the goods with the largest tariffs as firms and consumers substitute away. Thus, this measure will tend to understate how restrictive trade policy is relative to the mean weighted or TRI tariff measures.
+I'll refer to $\tilde{\tau}$ as in (\ref{eq:duty_tariff}) as the duty / imports tariff rate. The last expression makes clear that this is a weighted average tariff | just that the weights are varying with the date (the $s$'s are indexed by $t$, not the original pre-tariff point at $o$). While widely used, it is problematic because the weights will typically fall on the goods with the largest tariffs as firms and consumers substitute away. Thus, this measure will tend to understate how restrictive trade policy is relative to the mean weighted or TRI tariff measures.
 
 
 %inally, this measure can be decomposed into a mean and variance component. Define the mean and variance component as
@@ -258,36 +274,52 @@ This section details how I measure the objects in (\ref{eq:TRI2}) in the data. M
 
 As mentioned in the introduction, my main approach is to infer tariffs from the data rather than follow the statutes and make assumptions about how they are implemented or the extent to which some firms are subject to tariffs or not. Specifically, I measure tariffs by computing
 \begin{align}
-\tau_{g,t} = \frac{\mbox{duties collected on imports $g$ for consumption}_{t}}{\mbox{value of imports of $g$ for consumption}_{t}}, \label{eq:realized-tariff}
+\tau_{g,t} = \frac{\mbox{duties collected on imports of $g$ for consumption}_{t}}{\mbox{value of imports of $g$ for consumption}_{t}}, \label{eq:realized-tariff}
 \end{align}
-or the ratio of the dutiable value of imports for consumption relative to the value of imports for consumption. The inferred tariff represents the average effective tariff rate actually paid by importers of good $g$. This corresponds to $\tau_{g,t}$ in the theoretical framework, where the relevant tariff for welfare calculations is the rate importers actually face, not the statutory rate that may or may not apply depending on exemptions.
+or the ratio of duties collected on imports for consumption to the value of imports for consumption. The inferred tariff represents the average effective tariff rate actually paid by importers of good $g$. This corresponds to $\tau_{g,t}$ in the theoretical framework, where the relevant tariff for welfare calculations is the rate importers actually face, not the statutory rate that may or may not apply depending on exemptions.
 
-The definition of a good $g$ will depend upon the context, so when I analyze overall or sectoral trade restrictiveness it will be a country-by-HS10-code. When I analyze country-specific TRIs, the country dimension is no longer relevant and it is just an HS10-code.
+The definition of a good $g$ will depend upon the context, so when I analyze overall or sectoral trade restrictiveness it will be a country-by-HS8-code. When I analyze country-specific TRIs, the country dimension is no longer relevant and it is just an HS8-code.
+% Claude wrote this
+I construct the HS8 data by summing duties and import values across the HS10 codes within each HS8 code. I work at this level because it is the level at which U.S. tariff rates are set. The last two digits of an HS10 code are statistical and are periodically renumbered, which breaks the link between a good's current imports and its 2024 weight.
+% end Claude
 
-What this approach will do is infer the extent to which some importers are able to claim exemptions, as well as the tariffable content embedded in the ``typical product.'' For example, importers that are non-USMCA compliant would face a tariff of 25 percent when importing from Mexico. In this example, when I infer the tariff, it will reflect an average of (i) importers who are compliant and thus face the USMCA tariff and (ii) importers who are not-compliant and face the 25 percent tariff. The data reveals the division between (i) and (ii), not myself or other researchers making this ex-ante choice.
+What this approach will do is infer the extent to which some importers are able to claim exemptions, as well as the tariffable content embedded in the ``typical product.'' For example, under the 2025 International Emergency Economic Powers Act (IEEPA) tariffs, importers that were not USMCA compliant faced a tariff of 25 percent when importing from Mexico. In this example, when I infer the tariff, it will reflect an average of (i) importers who were compliant and thus faced the USMCA tariff and (ii) importers who were not compliant and faced the 25 percent tariff. The data reveals the division between (i) and (ii), not myself or other researchers making this ex-ante choice.
 
-The weights $s_{g,o}$ are measured in a similar way. They are the annual value of imports for a good divided by the total annual value of all imports in the year 2024. As mentioned above, a good is either the cross of a country by HS10 code or just an HS10 code in the country-specific contexts.
+The weights $s_{g,o}$ are measured in a similar way. They are the annual value of imports for a good divided by the total annual value of all imports in the year 2024. As mentioned above, a good is either the cross of a country by HS8 code or just an HS8 code in the country-specific contexts.
+% Claude wrote this
+The All Country aggregate covers 30 of the largest sources of U.S. imports, which together account for about 90 percent of U.S. imports in 2024.
+% end Claude
 
 
 \section{The Restrictiveness of U.S. Trade Policy}\label{sec:results1}
 
-Figure \ref{fig:tariff-histogram} shows how restrictive U.S. trade policy has become. Each panel reports a histogram of tariffs for one month: \olddate{}, before the trade war; \peakdate{}, the peak; \prerulingdate{}, the last month the IEEPA tariffs were collected; and \currentdate{}, the most recent month. The unit of observation here is the tariff associated with an HS10 code and country. The y-axis reports the share of U.S. imports that lies within each particular bin. Three vertical lines are shown which demarcate the three aggregate tariff measures discussed above: (i) the TRI tariff defined in (\ref{eq:TRI2}), (ii) the mean weighted tariff in (\ref{eq:average_tariff}), and (iii) duty divided by imports in (\ref{eq:duty_tariff}).
+Figure \ref{fig:tariff-histogram} shows how restrictive U.S. trade policy has become. Each panel reports a histogram of tariffs for one month: \olddate{}, before the trade war; \peakdate{}, the peak; \prerulingdate{}, the last month the IEEPA tariffs were collected; and \currentdate{}, the most recent month. The unit of observation here is the tariff associated with an HS8 code and country. The y-axis reports the share of U.S. imports that lies within each particular bin. Three vertical lines are shown which demarcate the three aggregate tariff measures discussed above: (i) the TRI tariff defined in (\ref{eq:TRI2}), (ii) the mean weighted tariff in (\ref{eq:average_tariff}), and (iii) duty divided by imports in (\ref{eq:duty_tariff}).
 
 \afterpage{%
 \clearpage
 \begin{landscape}
 \begin{figure}
 \centering
-\caption{The Distribution of Tariffs (HS10 by Country)}\label{fig:tariff-histogram}
+\caption{The Distribution of Tariffs (HS8 by Country)}\label{fig:tariff-histogram}
 \includegraphics[height=0.95\textheight]{./figures/panel-histograms.pdf}
 \end{figure}
 \end{landscape}}
 
-In \olddate{}, mean tariffs were low at \simpleMeanValuetwofour{} percent and nearly 75 percent of trade was being imported with near zero tariffs. However, there is meaningful dispersion in tariffs for the remaining 25 percent of imports. And this dispersion leads to a TRI tariff measure of \rmsValuetwofour{} percent.
+% check by hand at each refresh: 75 percent of imports at tariffs of 1 percent or less
+In \olddate{}, mean tariffs were low at \simpleMeanValuetwofour{} percent and about 75 percent of trade was being imported with tariffs of 1 percent or less. However, there is meaningful dispersion in tariffs for the remaining 25 percent of imports. And this dispersion leads to a TRI tariff measure of \rmsValuetwofour{} percent.
 
-The bottom panel of Figure \ref{fig:tariff-histogram} reports the most recent month available, \currentdate{}. It starkly illustrates how much more restrictive U.S. trade policy has become.
+The bottom-right panel of Figure \ref{fig:tariff-histogram} reports the most recent month available, \currentdate{}. It starkly illustrates how much more restrictive U.S. trade policy has become.
 
-The most important observation is that U.S. trade policy is substantially more restrictive than average rates would suggest. The TRI tariff currently stands at \rmsValuetwofive{} percent, more than \diffsimpleMeanValuetwofive{} percentage points larger than what the duty / imports tariff rate of \simpleMeanValuetwofive{} percent would imply, and \diffmeanWeightedValuetwofive{} percentage points larger than the mean weighted tariff of \meanWeightedValuetwofive{}.\footnote{As a separate observation, the mean weighted tariff does not differ markedly from measures using the announced statutory rates. For example, \citet{tracker} (\url{https://www.tradewartracker.com}) or \citeauthor{budgetlab2025tariffs} report weighted tariff rates of between 15 and 17 percent depending upon the exact month looked at versus \meanWeightedValuetwofive{} using tariffs inferred from the Census data.} Recall that the TRI is the uniform tariff that would generate the same aggregate welfare loss as the actual tariff structure. A TRI of \rmsValuetwofive{} percent means that current policy | with its mix of exemptions and high rates | is as costly to U.S. consumers as a uniform \rmsValuetwofive{} percent tariff on all imports.
+% Claude wrote this
+Policy changed substantially between these dates. In February 2026, the Supreme Court ruled that IEEPA does not authorize tariffs. A 10 percent surcharge under Section 122 replaced the IEEPA tariffs until July 2026. It was followed by Section 301 duties on 60 economies and, in August, 50 percent duties under Section 338 on selected Canadian goods. The Section 232 tariffs on metals and autos remained in place throughout.
+% end Claude
+
+The most important observation is that U.S. trade policy is substantially more restrictive than average rates would suggest.
+% Claude wrote this
+The TRI tariff currently stands at \rmsValuetwofive{} percent, about \diffsimpleMeanValuetwofive{} percentage points above the duties/imports tariff rate of \simpleMeanValuetwofive{} percent. It is also well above the mean weighted tariff of \meanWeightedValuetwofive{} percent.\footnote{As a separate observation, the mean weighted tariff runs somewhat below measures using the announced statutory rates. For example, \citet{tracker} (\url{https://www.tradewartracker.com}) reports a weighted average rate of 11.5 percent for October 2026, versus \meanWeightedValuetwofive{} percent using tariffs inferred from the Census data. The difference has averaged about 2 percentage points since June 2025.}
+% check by hand at each refresh: 11.5 percent, October 2026, and the 2-point average difference
+% end Claude
+Recall that the TRI is the uniform tariff that would generate the same aggregate welfare loss as the actual tariff structure. A TRI of \rmsValuetwofive{} percent means that current policy | with its mix of exemptions and high rates | is as costly to U.S. consumers as a uniform \rmsValuetwofive{} percent tariff on all imports.
 
 The key issue is that current U.S. trade policy is generating a large amount of dispersion in tariff rates, even though the average tariff rate might seem modest. The histogram illustrates the point by highlighting how large amounts of U.S. imports are subject to tariff rates exceeding 10 or even 20 percent. The TRI tariff recognizes that the welfare cost of these higher tariff rates increases quadratically. Thus, the uniform tariff required to deliver the same deadweight loss as the current tariff regime is significantly larger than what other tariff measures would imply.
 
@@ -305,29 +337,52 @@ The histograms in Figure \ref{fig:tariff-histogram} hide interesting variation b
 \end{figure}
 \end{landscape}}
 
-As the top-left panel of Figure \ref{fig:tariff-pannel} shows, Canada is the clearest case where the TRI diverges from average overtariff measures. Since March 2025, the duties/imports tariff rate rises to about \canadasimpleMeanValuetwofive{} percent by \currentdate{}. In contrast, the TRI is \canadarmsValuetwofive{} percent | implying U.S. policy toward Canada is roughly three times more restrictive than what average tariff rates would suggest.
+As the top-left panel of Figure \ref{fig:tariff-pannel} shows, Canada is the clearest case where the TRI diverges from average tariff measures. Since March 2025, the duties/imports tariff rate rises to about \canadasimpleMeanValuetwofive{} percent by \currentdate{}. In contrast, the TRI is \canadarmsValuetwofive{} percent | implying U.S. policy toward Canada is \canadaTRItoaverage{} times as restrictive as average tariff rates would suggest.
 
-The divergence between the TRI and average tariffs for Canada and Mexico reflects the structure of tariff policy since March 2025. USMCA-compliant goods were exempted from the 25 percent IEEPA tariffs, allowing most trade to continue duty-free. However, automobiles face a 25 percent tariff under Section 232 regardless of USMCA status, and steel and aluminum face tariffs of 50 percent. This divergence reflects a high-dispersion regime: most trade enters at zero (exemptions), while economically important categories face very high tariffs. The TRI captures the welfare cost of that dispersion.
+The divergence between the TRI and average tariffs for Canada and Mexico reflects the structure of tariff policy since March 2025.
+% Claude wrote this
+USMCA-compliant goods were exempt from the IEEPA tariffs and from the Section 122 and Section 301 duties that followed, allowing most trade to continue duty-free. The Section 232 tariffs are different. Many steel and aluminum products face a 50 percent tariff, and vehicles that qualify under USMCA still pay 25 percent on their non-U.S. content. Since August 2026, selected Canadian goods also face a 50 percent tariff under Section 338.
+% end Claude
+This divergence reflects a high-dispersion regime: most trade enters at zero (exemptions), while economically important categories face very high tariffs. The TRI captures the welfare cost of that dispersion.
 
-The same issue is apparent for Mexico. Like Canada, average tariff rates have been relatively low. But the large TRI tariff means that U.S. trade policy is much more restrictive towards Mexico | in this case nearly two times more restrictive. Also like Canada, visual inspection of the data shows that autos and auto parts are important categories facing large tariffs, while many imports are coming in near duty free.
+The same issue is apparent for Mexico. Like Canada, average tariff rates have been relatively low.
+% Claude wrote this
+But the large TRI tariff means that U.S. trade policy is \mexicoTRItoaverage{} times as restrictive towards Mexico as average tariff rates suggest. Visual inspection of the data shows that autos and auto parts are the most important category facing large tariffs, while many imports are coming in near duty free.
+% end Claude
 
-China is the opposite, with a relatively small and stable difference between the TRI tariff rate and average tariffs. The distinction here is that there is simply less variance in tariff rates across goods relative to the Canadian or Mexican case.  Yes, the overall level of tariffs is much higher. But tariffs on imports from China don't face the same scale of exemptions that imports from Canada or Mexico do, and thus the TRI tariff measure differs little relative to average tariffs.
+% Claude wrote this
+China is the opposite, with a TRI tariff rate that is only \chinaTRItoaverage{} times the average tariff. The distinction here is that tariff rates vary less relative to their average than in the Canadian or Mexican case. Yes, the overall level of tariffs is much higher. But tariffs on imports from China don't face the same scale of exemptions that imports from Canada or Mexico do, and thus the TRI tariff measure is proportionally closer to average tariffs.
+% end Claude
 
-Table \ref{tab:tariff_metrics} provides an overview of these tariff metrics as of \currentdate{} for the top 20 U.S. import sources plus the All Country aggregate. In addition to the examples discussed above, Brazil and Switzerland are other countries that stand out with large differences between trade restrictiveness and average tariffs.
+Table \ref{tab:tariff_metrics} provides an overview of these tariff metrics as of \currentdate{} for the top 20 U.S. import sources plus their aggregate.
+% Claude wrote this
+The All Countries row in the table covers only these 20 countries, so it differs slightly from the 30-country aggregate in the text and figures.
+% end Claude
+% Claude wrote this
+In addition to the examples discussed above, Brazil, Vietnam, Thailand, and Taiwan stand out with large differences between trade restrictiveness and average tariffs.
+% end Claude
 
 \subsection{Trade Restrictiveness By Sector}\label{sec:results3}
 
-The TRIs in (\ref{eq:TRI2}) can also be constructed at sector-level. The sectoral TRI answers the following question: What uniform tariff applied to all goods in a sector would generate the same deadweight loss as the actual tariff structure within that sector?
+The TRIs in (\ref{eq:TRI2}) can also be constructed at the sector level. The sectoral TRI answers the following question: What uniform tariff applied to all goods in a sector would generate the same deadweight loss as the actual tariff structure within that sector?
 
-In constructing the sectoral TRI, a good is defined as a country by HS10 code. The sectoral definition that I focus on is two-digit HS codes. In Figure \ref{fig:sector-tariff-pannel}, I focus on four sectors: Machinery (HS code 84), Electrical Equipment (HS code 85), Vehicles (HS code 87), and Pharmaceuticals (HS code 30). Excluding petroleum and precious metals, these four sectors account for about 50 percent of all U.S. imports.
+In constructing the sectoral TRI, a good is defined as a country by HS8 code, and the countries covered are the top 20 U.S. import sources. The sectoral definition that I focus on is two-digit HS codes. In Figure \ref{fig:sector-tariff-pannel}, I focus on four sectors: Machinery (HS code 84), Electrical Equipment (HS code 85), Vehicles (HS code 87), and Pharmaceuticals (HS code 30).
+% Claude wrote this
+Excluding petroleum and precious metals, these are the four largest sectors, and they account for about 50 percent of all U.S. imports in 2024.
+% end Claude
 
-Figure \ref{fig:sector-tariff-pannel} presents the results. As with the other TRIs, overall restrictiveness is large in three out of four categories. As of \currentdate{}, trade restrictiveness in Machinery, Electrical Equipment, and Vehicles is more or less equivalent to a \rmsValuetwofiveVehicles{} percent tariff.
+Figure \ref{fig:sector-tariff-pannel} presents the results. As with the other TRIs, overall restrictiveness is large in three out of four categories.
+% Claude wrote this
+As of \currentdate{}, the TRIs for Machinery, Electrical Equipment, and Vehicles are \rmsValuetwofiveMachinery{}, \rmsValuetwofiveElectricalEquipment{}, and \rmsValuetwofiveVehicles{} percent.
+% end Claude
 
 There is, however, heterogeneity in the magnitude relative to what average tariff measures would suggest. In Machinery, the measure of duties relative to imports would suggest trade is only modestly restricted with a tariff rate of \simpleMeanValuetwofiveMachinery{} percent, substantially below the TRI of \rmsValuetwofiveMachinery{} percent. Electrical Equipment displays a similar pattern.
 
-Vehicles is a counterexample. Here there is less of a gap between the TRI and either the mean weighted tariff of \meanWeightedValuetwofiveVehicles{} or duty measure of \simpleMeanValuetwofiveVehicles{}. This reflects the structure of the Section 232 auto tariffs, which apply broadly across the sector regardless of USMCA status. Unlike Machinery or Electrical Equipment | where cross-country heterogeneity and various exemptions create a mix of low-tariff and high-tariff goods | most vehicle imports face similar tariff rates. Lower dispersion within the sector implies that the TRI and average measures are more similar.
+Vehicles is a counterexample. Here there is less of a gap between the TRI and either the mean weighted tariff of \meanWeightedValuetwofiveVehicles{} or duty measure of \simpleMeanValuetwofiveVehicles{}. This reflects the structure of the Section 232 auto tariffs, which apply broadly across the sector. Unlike Machinery or Electrical Equipment | where cross-country heterogeneity and various exemptions create a mix of low-tariff and high-tariff goods | most vehicle imports face similar tariff rates. Lower dispersion within the sector implies that the TRI and average measures are more similar.
 
-The Vehicle results help explain the country-level patterns documented in Section \ref{sec:results2}. Canada and Mexico are major sources of U.S. vehicle imports, and the high sectoral TRI for Vehicles contributes directly to the elevated TRIs for these countries. At the same time, much of their non-auto trade enters duty-free under USMCA, which keeps average tariffs low. The combination of high sectoral restrictiveness in autos and near-zero tariffs elsewhere drives the large TRI for Canada and Mexico.
+% Claude wrote this (replaces the paragraph on vehicles)
+The sectoral results help explain the country-level patterns documented in Section \ref{sec:results2}. Steel and aluminum products (HS codes 72, 73, and 76) have the highest TRIs of any sector in Table \ref{tab:tariff_sector}. For Mexico, vehicles are the largest source of restrictiveness, accounting for \mexicovehiclesTRIshare{} percent of the squared TRI, followed by steel and aluminum products at \mexicometalsTRIshare{} percent. For Canada, vehicles play only a small role. Steel and aluminum products are about \canadametalsimportshare{} percent of imports but account for \canadametalsTRIshare{} percent of the squared TRI, and they accounted for \canadametalsTRIsharebefore{} percent in \beforeCanadaDutiesdate{}, before the Section 338 duties. At the same time, much of the remaining trade with both countries enters duty-free under USMCA, which keeps average tariffs low. The combination of high tariffs in a few sectors and near-zero tariffs elsewhere drives the large TRIs for Canada and Mexico.
+% end Claude
 
 \afterpage{%
 \clearpage
@@ -339,17 +394,17 @@ The Vehicle results help explain the country-level patterns documented in Sectio
 \end{figure}
 \end{landscape}}
 
-The Pharmaceuticals category is where there is a massive difference between the TRI and average measures of tariffs. Overall restrictiveness is modest at \rmsValuetwofivePharmaceuticals{} percent, but this is still larger than the duty measure of near zero suggests. This result lies behind Ireland's low TRI, but large gap between the TRI and average measures (see Table \ref{tab:tariff_metrics}). Approximately half of U.S. imports from Ireland in 2024 are in the Pharmaceutical category.
+The Pharmaceuticals category is where there is a massive difference between the TRI and average measures of tariffs. Overall restrictiveness is modest at \rmsValuetwofivePharmaceuticals{} percent, but this is still larger than the near-zero duty measure suggests. This result lies behind Ireland's low TRI, but large gap between the TRI and average measures (see Table \ref{tab:tariff_metrics}). Approximately half of U.S. imports from Ireland in 2024 are in the Pharmaceutical category.
 
 Another interesting observation is that the scope of substitution differs between sectors. This can be seen in the divergence between the mean weighted tariff and the duty / imports measure. As discussed above, the key distinction between these two measures is that for the mean weighted tariff, the weights are fixed, whereas for the duty measure the weights are changing. Thus, for Vehicles the similarity between the mean weighted and duty measure suggests that changes in sourcing patterns or substitution have been small. However, Machinery and Electrical Equipment display divergence between the mean weighted and duty measure suggesting that substitution is stronger in these categories.
 
-As a summary, Table \ref{tab:tariff_sector} reports the sectoral tariff measures along with informative names and the sector's share of U.S. imports in 2024, excluding petroleum and precious metals.
+As a summary, Table \ref{tab:tariff_sector} reports the sectoral tariff measures along with informative names and the sector's share of all U.S. imports in 2024. The table leaves out petroleum and precious metals.
 
 \section{Conclusion}
 
 Since January 2025, it's become popular for economists, journalists, and policy makers to discuss and track aggregated tariff numbers regarding the current state of U.S. trade policy. However, different tariff regimes are not all created equal | even conditional on having the same average rate of protection.
 
-This short note used the ideas of \citet{anderson1996new, anderson2005measuring} to construct a theoretically grounded measure as to how restrictive U.S. trade policy is. Specifically, I measured the uniform tariff that leaves the U.S. consumer as well off as under actual policy | both in aggregate, by trading partner, and by sector. As the results show, policy has become far more restrictive than what the headline numbers suggest. And these results imply that policy assessments based on average tariffs may be misleading.
+This short note used the ideas of \citet{anderson1996new, anderson2005measuring} to construct a theoretically grounded measure as to how restrictive U.S. trade policy is. Specifically, I measured the uniform tariff that leaves the U.S. consumer as well off as under actual policy | in aggregate, by trading partner, and by sector. As the results show, policy has become far more restrictive than what the headline numbers suggest. And these results imply that policy assessments based on average tariffs may be misleading.
 
 With that said, there are important limitations of the analysis. While the measurement is theoretically grounded, I do employ approximations and abstract from details like goods-specific elasticities of trade which may be important. Trade restrictiveness indices only measure how restrictive policy is; they do not quantify the potential inflationary and output costs.
 
@@ -386,33 +441,33 @@ For clarity, I'll abstract from the time index in the presentation below. Now de
 \begin{align}
 p^\tau_g = p_g(1+\tau_g).
 \end{align}
-Equivalent variation of the tariff vector is
+The compensating variation of the tariff vector is
 \begin{align}
-EV(\tau) = e(p^\tau, u^o) - e(p, u^o),
+CV(\tau) = e(p^\tau, u^o) - e(p, u^o),
 \end{align}
 where $u^o$ is the pre-tariff utility level. Now the \emph{uniform tariff} $\hat{\tau}$ is said to be \emph{welfare-equivalent} if
 \begin{align}
-e(p(1+\hat{\tau}),u^0) = e(p^\tau,u^0),
+e(p(1+\hat{\tau}),u^o) = e(p^\tau,u^o),
 \end{align}
 which is the defining condition of the Trade Restrictiveness Index.
 
 To obtain an analytically tractable expression, expand the expenditure function around the initial prices $p$:
 \begin{align}
-e(p+\Delta p) \approx e(p) + \sum_g h_g(p)\,\Delta p_g + \frac{1}{2} \sum_{g,{g'}} S_{g{g'}}(p)\,\Delta p_g \Delta p_{g'},
+e(p+\Delta p) \approx e(p) + \sum_g h_g(p)\,\Delta p_g + \frac{1}{2} \sum_{g,{g'}} S_{g{g'}}(p)\,\Delta p_g \Delta p_{g'}.
 \end{align}
 The term $h_g(p) = \partial e/\partial p_g$ is Hicksian (compensated) demand evaluated at initial prices $p$, which follows from Shephard's Lemma. And then the other term: $S_{g{g'}}(p) = \partial^2 e/\partial p_g \partial p_{g'}$ is an element in the Slutsky substitution matrix. And I'm suppressing the notational dependence on the initial level of utility $u^o$.
 
 Now $\Delta p_g = p_g \tau_g$. Thus the welfare change associated with the full tariff vector is approximately
 \begin{align}
-EV(\tau)
+CV(\tau)
 \approx
 \sum_g h_g p_g \tau_g
 \;+\;
-\frac{1}{2} \sum_{g,{g'}} S_{g{g'}} p_g p_{g'} \tau_g \tau_g'.
+\frac{1}{2} \sum_{g,{g'}} S_{g{g'}} p_g p_{g'} \tau_g \tau_{g'}.
 \end{align}
 Evaluating the same expansion for a uniform tariff $\hat{\tau}$ gives
 \begin{align}
-EV^{uni}(\hat{\tau})
+CV^{uni}(\hat{\tau})
 \approx
 \hat{\tau} \sum_g h_g p_g
 \;+\;
@@ -420,13 +475,13 @@ EV^{uni}(\hat{\tau})
 \end{align}
 Then the TRI is the welfare-equivalent uniform tariff which satisfies
 \begin{align}
-EV(\tau) = EV^{uni}(\hat{\tau}).
+CV(\tau) = CV^{uni}(\hat{\tau}).
 \end{align}
-To make further progress, I make following simplifications:
+To make further progress, I make the following simplifications:
 \begin{enumerate}
 \item Ignore cross-price terms: $S_{gg'}\approx 0$ for $g\neq g'$.
 
-\item Locally approximate Hicksian demand by an isoelastic function. First, the goal is to approximate $S_{gg} p_g^2$ | the curvature of the expenditure function with respect to price $p_g$. By Shephard's lemma, $S_g = h_g$ (compensated demand), so:
+\item Locally approximate Hicksian demand by an isoelastic function. First, the goal is to approximate $S_{gg} p_g^2$ | the curvature of the expenditure function with respect to price $p_g$. By Shephard's lemma, $\partial e/\partial p_g = h_g$ (compensated demand), so:
 \begin{align}
 S_{gg} = \frac{\partial h_g}{\partial p_g}
 \end{align}
@@ -446,23 +501,26 @@ where $\theta_g$ is the compensated elasticity.
 
 \item Match only the second-order terms in the uniform-tariff and vector-tariff expressions. The idea here is that the second-order terms represent the ``true'' efficiency costs of the tariffs. In contrast, the first-order terms (which I'm ignoring) represent transfers from consumers to the government (who then redistribute them back), see, e.g., \citet{feenstra1995estimating}.
     
-    The matching only second-order terms deserves more explanation. Notice that the first-order term is:
+    Matching only the second-order terms deserves more explanation. Notice that the first-order term is:
 \begin{align}
     \sum_g h_g(p) \cdot \tau_g p_g
 \end{align}
-Which is the same as the tariff revenue collected at the initial (pre-tariff) quantities:
+This is the same as the tariff revenue collected at the initial (pre-tariff) quantities:
 \begin{align}
     R \approx \sum_g  h_g(p) \cdot \tau_g p_g 
 \end{align}
-If this revenue is rebated lump-sum, it is a transfer from the household to the government and back, it does not change total purchasing power. This is the term that ``nets out.'' The second-order term is:
+If this revenue is rebated lump-sum, it is a transfer from the household to the government and back, and it does not change total purchasing power. This is the term that ``nets out.'' The second-order term is:
 \begin{align}
     \frac{1}{2} \sum_{g,g'} S_{gg'}(p) \tau_g p_g \tau_{g'} p_{g'}
 \end{align}
-This captures the \textit{substitution} induced by distorted relative prices. Even though the household could afford the original bundle (since revenue is rebated), they choose a different bundle because they face prices $p^\tau$ instead of $p$. This is a pure efficiency loss | no transfer can undo it. 
+This captures the \textit{substitution} induced by distorted relative prices. Even though the household could afford the original bundle (since revenue is rebated), they choose a different bundle because they face prices $p^\tau$ instead of $p$. This is a pure efficiency loss | no transfer can undo it.
+% Claude wrote this
+Because $S_{gg} < 0$, this term is negative, and the efficiency loss is its absolute value.
+% end Claude
 \end{enumerate}
 Under these assumptions:
 \begin{align}
-\frac{1}{2} \sum_g S_{gg} p_g^2 \hat{\tau_g}^2
+\frac{1}{2} \sum_g S_{gg} p_g^2 \hat{\tau}^2
 =
 \frac{1}{2} \sum_g S_{gg} p_g^2 \tau_g^2.
 \end{align}
@@ -485,7 +543,7 @@ Then the welfare-equivalent tariff satisfies
 \end{align}
 This is identical in form to equation (\ref{eq:TRI1}) in the main text. Then if compensated elasticities are identical across goods, $\theta_g = \bar{\theta}$ and invoking arguments that $h_g p_g$ is approximated by import expenditures, one has
 \begin{align}
-\omega_g = \frac{\bar{\theta} h_g p_g}{\bar{\theta} \sum_{g'} h_{g'} p_{g'}} = \frac{M_g}{\sum_{g'} M_{g}} = s_g,
+\omega_g = \frac{\bar{\theta} h_g p_g}{\bar{\theta} \sum_{g'} h_{g'} p_{g'}} = \frac{M_g}{\sum_{g'} M_{g'}} = s_g,
 \end{align}
 where $s_g$ is the share of good $g$ in total import expenditure. In this case, the expenditure-function approach yields the import-share-weighted RMS tariff:
 \begin{align}
