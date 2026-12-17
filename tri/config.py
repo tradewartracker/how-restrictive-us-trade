@@ -56,6 +56,9 @@ RENORMALIZE_DEFAULT = "present"
 SERIES_START = {"country": "2024-01", "sector": "2025-01", "enduse": "2025-01"}
 
 SECTOR_EXCLUDE_HS2 = ["99", "98", "27", "71"]   # special classifications, petroleum, precious metals
+# Groups for the sources of each country's TRI² (country-sector.parquet): steel and
+# iron (72), articles of them (73) and aluminum (76); vehicles (87); the rest is "other".
+SECTOR_GROUPS = {"72": "metals", "73": "metals", "76": "metals", "87": "vehicles"}
 N_SECTORS_SERIES = 10                           # HS2 chapters in the time series
 N_SECTORS_TABLE = 20                            # HS2 chapters in the paper's table
 ENDUSE_CATEGORIES = ["CONS", "CAP", "INT"]
@@ -68,3 +71,4 @@ LIBERATION_DAY = pd.Timestamp("2025-04-02")
 IEEPA_RULING = pd.Timestamp("2026-02-20")        # Supreme Court rules IEEPA does not authorize tariffs (V.O.S. Selections v. United States); IEEPA duties revoked
 SECTION_122_START = pd.Timestamp("2026-02-24")   # 10% universal Section 122 surcharge replaces them; USMCA-compliant Canada/Mexico goods exempt
 SECTION_122_END = pd.Timestamp("2026-07-23")     # last day of the 150-day surcharge; Section 301 forced-labor duties start the next day
+SECTION_338_START = pd.Timestamp("2026-08-22")   # 50% Section 338 duties on selected Canadian goods take effect

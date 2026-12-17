@@ -104,6 +104,34 @@ def test_aggregate_identity_real_data():
         assert lhs > 0 and np.isclose(lhs, rhs, rtol=1e-10), (date, lhs, rhs)
 
 
+def test_country_sector_shares_toy():
+    """By hand: the groups' parts of w τ², zero rows for absent groups, sums of one."""
+    p = _toy_panel()
+    w = weight_table(p, year=2024, mode="january")
+    d = M.country_sector_shares(p, w, ["A", "B"], groups={"g1": "metals", "g3": "vehicles"})
+    s = d.set_index(["date", "CTY_CODE", "group"])
+    jan, feb = pd.to_datetime(["2024-01-01", "2024-02-01"])
+    # A: g1 (w=100, τ=.1) is metals and the only tariffed good; g2 (w=300) is other; no vehicles
+    assert s.loc[(jan, "A", "metals"), "tri2_share"] == pytest.approx(1.0)
+    assert s.loc[(jan, "A", "metals"), "weight_share"] == pytest.approx(100 / 400)
+    assert s.loc[(jan, "A", "vehicles"), "weight_share"] == 0 and s.loc[(jan, "A", "other"), "tri2_share"] == 0
+    # B, January: g1 w=200 τ=.25, g3 w=100 τ=.2; February: g3 has vanished
+    num = {"metals": 200 * 0.25 ** 2, "vehicles": 100 * 0.2 ** 2}
+    assert s.loc[(jan, "B", "metals"), "tri2_share"] == pytest.approx(num["metals"] / sum(num.values()))
+    assert s.loc[(feb, "B", "metals"), "weight_share"] == pytest.approx(1.0)
+    assert np.allclose(d.groupby(["date", "CTY_CODE"])[["tri2_share", "weight_share"]].sum(), 1.0)
+
+
+def test_ratio_macros():
+    """One decimal, from the unrounded measures (16.2 / 6.25 is 2.6, not 16 / 6 = 2.7)."""
+    from tri.tex import ratio_macros
+    c = pd.DataFrame({"date": pd.Timestamp("2026-10-01"), "CTY_CODE": ["ALL", "1220", "2010", "5700"],
+                      "sqrtariff": [0.162, 0.15, 0.09, 0.28], "simplemean": [0.0625, 0.04, 0.03, 0.20]})
+    assert ratio_macros(c, "2026-10").splitlines() == [
+        r"\newcommand{\TRItoaverage}{2.6}", r"\newcommand{\canadaTRItoaverage}{3.8}",
+        r"\newcommand{\mexicoTRItoaverage}{3.0}", r"\newcommand{\chinaTRItoaverage}{1.4}"]
+
+
 def test_variance_decomposition_toy():
     p = _toy_panel()
     w = weight_table(p, year=2024, mode="january")

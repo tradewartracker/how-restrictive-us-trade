@@ -140,6 +140,29 @@ def sector_metrics(panel: pd.DataFrame, weights: pd.DataFrame, codes: list[str],
     return _measures(m, w, ["HS2"], renormalize)
 
 
+# --- sources of a country's TRI² ----------------------------------------------
+def country_sector_shares(panel: pd.DataFrame, weights: pd.DataFrame, codes: list[str],
+                          groups: dict[str, str] = config.SECTOR_GROUPS) -> pd.DataFrame:
+    """Share of each country's TRI² that comes from each group of HS2 chapters.
+
+    TRI² = Σ_g w_g τ_g² / Σ_g w_g is a sum over goods, so it splits exactly
+    across groups: ``tri2_share`` is a group's part of the numerator and
+    ``weight_share`` its part of the weight of the goods present that month.
+    Both sum to one by month and country, and neither depends on
+    ``renormalize``. Chapters not in ``groups`` are "other".
+    """
+    m = merged(panel, weights, codes)
+    m["group"] = m["HS2"].astype(str).map(groups).fillna("other")
+    names = [*dict.fromkeys(groups.values()), "other"]
+    s = m.groupby(["time", "CTY_CODE", "group"], observed=True)[["w_t2", "w_present"]].sum()
+    idx = pd.MultiIndex.from_product([sorted(m["time"].unique()), sorted(m["CTY_CODE"].astype(str).unique()), names],
+                                     names=["time", "CTY_CODE", "group"])
+    s = s.reset_index().astype({"CTY_CODE": str}).set_index(["time", "CTY_CODE", "group"]).reindex(idx, fill_value=0.0)
+    tot = s.groupby(level=["time", "CTY_CODE"]).transform("sum")
+    out = pd.DataFrame({"tri2_share": s["w_t2"] / tot["w_t2"], "weight_share": s["w_present"] / tot["w_present"]})
+    return out.reset_index().rename(columns={"time": "date"})
+
+
 # --- end use ----------------------------------------------------------------
 def enduse_map() -> pd.Series:
     e = pd.read_parquet(config.ENDUSE_FILE)

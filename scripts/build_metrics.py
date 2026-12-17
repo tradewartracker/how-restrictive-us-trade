@@ -8,6 +8,7 @@ Writes to data/metrics/:
   country-top20.parquet  month x country (the 20) + ALL COUNTRIES over the 20   (the paper's table)
   sector.parquet         month x HS2 (top 20 chapters by 2024 value), over the 20, from 2025-01
   sector-shares.parquet  HS2 chapters ranked by 2024 import value, with share of all imports
+  country-sector.parquet month x country (the 30) x group (metals, vehicles, other): share of the country's TRI²
   enduse.parquet         month x BEC end use (CONS/CAP/INT), over the 20, from 2025-01
   histogram.parquet      month x tariff bin: share of import value (the 30)
   decomposition.parquet  month x country: TRI² = mean² + variance, the ALL row's variance split
@@ -60,13 +61,14 @@ def main() -> int:
     shares = M.sector_shares(panel)
     hs2 = shares["HS2"].head(config.N_SECTORS_TABLE).tolist()
     sector = since(M.sector_metrics(panel, w, config.COUNTRIES_20, hs2, renormalize=rn), "sector")
+    cty_sector = since(M.country_sector_shares(panel, w, config.COUNTRIES_30), "country")
     enduse = since(M.enduse_metrics(panel, w, config.COUNTRIES_20, renormalize=rn), "enduse")
     hist = since(M.histogram_shares(panel, w, config.COUNTRIES_30), "country")
     decomp = M.variance_decomposition(country, w, config.COUNTRIES_30, renormalize=rn)
 
     files = {
         "country.parquet": country, "country-top20.parquet": top20, "sector.parquet": sector,
-        "sector-shares.parquet": shares, "enduse.parquet": enduse, "histogram.parquet": hist,
+        "sector-shares.parquet": shares, "country-sector.parquet": cty_sector, "enduse.parquet": enduse, "histogram.parquet": hist,
         "decomposition.parquet": decomp,
     }
     for name, df in files.items():

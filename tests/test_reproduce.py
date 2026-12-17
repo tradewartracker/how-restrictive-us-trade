@@ -61,7 +61,7 @@ def test_enduse(panel, weights):
 
 
 def test_tex_fragments(panel, weights, tmp_path):
-    """The four generated .tex files, line for line (line endings ignored)."""
+    """The four .tex files the notebooks generated, line for line (line endings ignored)."""
     from tri.tex import write_all
     hs2 = M.sector_shares(panel)["HS2"].head(config.N_SECTORS_TABLE).tolist()
     metrics = tmp_path / "metrics"; metrics.mkdir()
@@ -69,6 +69,7 @@ def test_tex_fragments(panel, weights, tmp_path):
     M.country_metrics(panel, weights, config.COUNTRIES_20, renormalize="universe").to_parquet(metrics / "country-top20.parquet", index=False)
     M.sector_metrics(panel, weights, config.COUNTRIES_20, hs2, renormalize="universe").to_parquet(metrics / "sector.parquet", index=False)
     M.sector_shares(panel).to_parquet(metrics / "sector-shares.parquet", index=False)
+    M.country_sector_shares(panel, weights, config.COUNTRIES_30).to_parquet(metrics / "country-sector.parquet", index=False)
     paper = tmp_path / "paper"; paper.mkdir()
     write_all("2026-07", metrics_dir=metrics, paper_dir=paper)
     for name in ["results.tex", "results-sector.tex", "table.tex", "table-sector.tex"]:

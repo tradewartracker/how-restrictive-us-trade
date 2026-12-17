@@ -255,11 +255,12 @@ is NaN. If a check fails, rerun Stage 2.
 | `data/metrics/country-top20.parquet` | month × country (20) + their aggregate — the paper's table | `scripts/build_metrics.py` |
 | `data/metrics/sector.parquet` | month × HS2 (top 20 chapters), over the 20 partners, from 2025-01 | `scripts/build_metrics.py` |
 | `data/metrics/sector-shares.parquet` | HS2 chapters ranked by 2024 value, with share of all imports | `scripts/build_metrics.py` |
+| `data/metrics/country-sector.parquet` | month × country (30) × group (metals HS 72/73/76, vehicles HS 87, other): share of the country's TRI² and of its import weight | `scripts/build_metrics.py` |
 | `data/metrics/enduse.parquet` | month × BEC end use (CONS/CAP/INT), over the 20 partners | `scripts/build_metrics.py` |
 | `data/metrics/histogram.parquet` | month × tariff bin → share of import value (the 30) | `scripts/build_metrics.py` |
 | `data/metrics/decomposition.parquet` | month × country: TRI², mean², variance, variance share, TRI/mean, weight share; the ALL row's variance split between and within countries | `scripts/build_metrics.py` |
 | `data/metrics/metrics-manifest.json` | weight mode, goods level, renormalisation, last month, row counts, min coverage | `scripts/build_metrics.py` |
-| `paper/results.tex`, `results-sector.tex`, `table.tex`, `table-sector.tex` | the paper's generated pieces | `scripts/build_paper_inputs.py` |
+| `paper/results.tex`, `results-sector.tex`, `results-sources.tex`, `table.tex`, `table-sector.tex` | the paper's generated pieces | `scripts/build_paper_inputs.py` |
 | `../TRI-tracker/data/tri-all-country-data.parquet` | Daily tariff series feeding the Heroku app | Stage 4 |
 | `../../github/trade-war-redux-2025/country-by-time.csv` | Per-country statutory tariffs (external repo) | Stage 4 input |
 | `../../github/trade-war-redux-2025/daily-tariff-latest-data.csv` | Daily ALL-COUNTRIES statutory tariff (external repo) | Stage 4 input |

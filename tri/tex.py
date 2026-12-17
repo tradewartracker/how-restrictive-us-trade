@@ -2,11 +2,13 @@
 
 results.tex          macros: current month, comparison month, peak, pre-ruling, three countries
 results-sector.tex   macros: four sectors at the current month
+results-sources.tex  macros: what Canada's and Mexico's TRI² comes from (metals, vehicles), and
+                     the TRI as a multiple of duties / imports
 table.tex            top-20 countries + their aggregate at the current month
 table-sector.tex     top-20 HS2 chapters at the current month, with 2024 import shares
 
-The macro names and table layouts are unchanged from the notebooks so the
-paper's .tex needs no edits. Values are rounded exactly as before (macros to
+Except for results-sources.tex, the macro names and table layouts are unchanged
+from the notebooks so the paper's .tex needs no edits. Values are rounded exactly as before (macros to
 whole percent, tables to 0.1).
 """
 from __future__ import annotations
@@ -91,6 +93,36 @@ def sector_macros(sector: pd.DataFrame, target: str) -> str:
     return "".join(lines)
 
 
+# --- results-sources.tex --------------------------------------------------------
+def source_macros(cty_sector: pd.DataFrame, target: str, pre338: str = "2026-07") -> str:
+    """Shares of Canada's and Mexico's TRI², with the groups' import-weight shares.
+
+    ``pre338`` is the last full month before the Section 338 duties on Canada
+    (config.SECTION_338_START)."""
+    lines = []
+    for cty, code in [("canada", "1220"), ("mexico", "2010")]:
+        for group in ["metals", "vehicles"]:
+            r = _row(cty_sector, target, CTY_CODE=code, group=group)
+            lines += [
+                _macro(f"{cty}{group}TRIshare", float(r["tri2_share"])),
+                _macro(f"{cty}{group}importshare", float(r["weight_share"])),
+            ]
+    r = _row(cty_sector, pre338, CTY_CODE="1220", group="metals")
+    lines += [_macro("beforeCanadaDutiesdate", _month_name(pre338)),
+              _macro("canadametalsTRIsharebefore", float(r["tri2_share"]))]
+    return "".join(lines)
+
+
+def ratio_macros(country: pd.DataFrame, target: str) -> str:
+    """The TRI as a multiple of duties / imports (the paper's "average tariff"),
+    to one decimal, computed from the unrounded measures."""
+    lines = []
+    for tag, code in [("", "ALL"), ("canada", "1220"), ("mexico", "2010"), ("china", "5700")]:
+        r = _row(country, target, CTY_CODE=code)
+        lines.append(_macro(f"{tag}TRItoaverage", f"{r['sqrtariff'] / r['simplemean']:.1f}"))
+    return "".join(lines)
+
+
 # --- tables -----------------------------------------------------------------------
 def _to_latex(df: pd.DataFrame, caption: str, label: str) -> str:
     s = df.to_latex(index=False, escape=False, float_format="%.1f", caption=caption, label=label)
@@ -125,15 +157,17 @@ def sector_table(sector: pd.DataFrame, shares: pd.DataFrame, target: str) -> str
 # --- driver ------------------------------------------------------------------------
 def write_all(target: str, metrics_dir: Path = config.METRICS_DIR, paper_dir: Path = config.PAPER_DIR,
               comparison: str | None = None) -> dict[str, str]:
-    """Write the four files; returns {filename: text}."""
+    """Write the five files; returns {filename: text}."""
     comparison = comparison or f"{config.WEIGHT_YEAR}-{target.split('-')[1]}"
     country = pd.read_parquet(metrics_dir / "country.parquet")
     top20 = pd.read_parquet(metrics_dir / "country-top20.parquet")
     sector = pd.read_parquet(metrics_dir / "sector.parquet")
     shares = pd.read_parquet(metrics_dir / "sector-shares.parquet")
+    cty_sector = pd.read_parquet(metrics_dir / "country-sector.parquet")
     texts = {
         "results.tex": results_macros(country, target, comparison),
         "results-sector.tex": sector_macros(sector, target),
+        "results-sources.tex": source_macros(cty_sector, target) + ratio_macros(country, target),
         "table.tex": country_table(top20, target),
         "table-sector.tex": sector_table(sector, shares, target),
     }

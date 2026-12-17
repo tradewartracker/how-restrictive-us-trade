@@ -138,6 +138,7 @@
   "country-top20.parquet": 714,
   "sector.parquet": 440,
   "sector-shares.parquet": 94,
+  "country-sector.parquet": 3060,
   "enduse.parquet": 66,
   "histogram.parquet": 340,
   "decomposition.parquet": 1054

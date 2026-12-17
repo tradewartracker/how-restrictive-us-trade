@@ -2,7 +2,7 @@
 
     python scripts/build_paper_inputs.py --target 2026-07 [--comparison 2024-07]
 
-Writes paper/results.tex, results-sector.tex, table.tex, table-sector.tex.
+Writes paper/results.tex, results-sector.tex, results-sources.tex, table.tex, table-sector.tex.
 Figures are made by the plotting notebooks; nothing here plots.
 """
 from __future__ import annotations
