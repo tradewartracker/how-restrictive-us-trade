@@ -142,8 +142,8 @@
   "decomposition.parquet": 1054
  },
  "min_weight_coverage": {
-  "country": 0.4341139946529222,
-  "sector": 0.6882588359552914,
-  "enduse": 0.9441550738615313
+  "country": 0.43410571454667013,
+  "sector": 0.5181370616792528,
+  "enduse": 0.8540385869290065
  }
 }

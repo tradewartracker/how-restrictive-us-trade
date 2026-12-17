@@ -14,7 +14,10 @@ exactly what the notebooks did through 2026-09; ``weight_coverage`` reports
 Σ_{present} w / Σ_{universe} w so the gap is visible. A good present in month t
 but without a weight is dropped. A good with zero value in month t has an
 undefined tariff (NaN if duties are also zero, inf otherwise) and is skipped by
-the sums, again as before.
+the sums, again as before. Census carries a good's row at zero value for the
+rest of any year in which it was imported, so these rows are common (about a
+third of the rows by autumn); they are *absent* goods, and their weight does not
+count as present. ``n_goods`` counts rows, the zero-value ones included.
 """
 from __future__ import annotations
 
@@ -29,7 +32,8 @@ MEASURES = ["sqrtariff", "meanweighted", "simplemean"]
 
 # --- the merged frame --------------------------------------------------------
 def merged(panel: pd.DataFrame, weights: pd.DataFrame, codes: list[str] | None = None) -> pd.DataFrame:
-    """Panel rows that have a weight (inner merge), with ``tariff``, ``w_t2``, ``w_t``.
+    """Panel rows that have a weight (inner merge), with ``tariff``, ``w_t2``, ``w_t``
+    and ``w_present`` (the weight where the good is imported that month, else zero).
 
     ``codes`` restricts to a list of entities (e.g. the 30 paper countries).
     """
@@ -44,6 +48,7 @@ def merged(panel: pd.DataFrame, weights: pd.DataFrame, codes: list[str] | None =
     m["tariff"] = tariff
     m["w_t2"] = weight * tariff * tariff
     m["w_t"] = weight * tariff
+    m["w_present"] = np.where(m["CON_VAL_MO"].to_numpy(dtype="float64") > 0, weight, 0.0)
     return m
 
 
@@ -69,7 +74,7 @@ def _measures(m: pd.DataFrame, weights: pd.DataFrame, by: list[str], renormalize
     # the merged frame returned a zero w_t2 column in one run -- see the note in
     # REFACTOR-PLAN.md §6 -- so the summation is kept as simple as possible and
     # guarded below.)
-    cols = {"w_t2": "w_t2", "w_t": "w_t", "CAL_DUT_MO": "duty_total", "CON_VAL_MO": "import_total", "weight": "w_present"}
+    cols = {"w_t2": "w_t2", "w_t": "w_t", "CAL_DUT_MO": "duty_total", "CON_VAL_MO": "import_total", "w_present": "w_present"}
     g = m.groupby(["time"] + by, observed=True, sort=True)
     num = g[list(cols)].sum().rename(columns=cols)
     num["n_goods"] = g.size()

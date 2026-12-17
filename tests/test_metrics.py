@@ -48,6 +48,25 @@ def test_measures_by_hand():
     assert out.loc[(feb, "B"), "meanweighted"] == pytest.approx(200 * 0.25 / 300)
 
 
+def test_zero_import_row_is_absent():
+    """Census keeps a good's row, at zero value, for the rest of a year in which
+    it was imported. Such a row must count exactly like a missing one."""
+    p = _toy_panel()
+    feb = pd.Timestamp("2024-02-01")
+    row = p[(p["CTY_CODE"] == "B") & p["I_COMMODITY"].str.startswith("g3")].assign(time=feb, CON_VAL_MO=0.0, CAL_DUT_MO=0.0)
+    assert len(row) == 1
+    z = pd.concat([p, row], ignore_index=True)
+    w = weight_table(p, year=2024, mode="january")
+    cols = M.MEASURES + ["weight_coverage"]
+    for rn in M.RENORMALIZE_MODES:
+        a = M.country_metrics(p, w, ["A", "B"], renormalize=rn).set_index(["date", "CTY_NAME"])[cols]
+        b = M.country_metrics(z, w, ["A", "B"], renormalize=rn).set_index(["date", "CTY_NAME"])[cols]
+        pd.testing.assert_frame_equal(a, b)
+    # by hand, "present": only g1 (τ = .25) is imported from B in February
+    assert b.loc[(feb, "B"), "weight_coverage"] == pytest.approx(200 / 300)
+    assert b.loc[(feb, "B"), "meanweighted"] == pytest.approx(0.25)
+
+
 @pytest.mark.skipif(not config.PANEL_FILE.exists(), reason="panel not built")
 def test_aggregate_identity_real_data():
     from tri.load import load_panel

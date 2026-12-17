@@ -109,9 +109,10 @@ release (~8:30 AM ET). Using `2026-07` as the example month:
   members. Stop and investigate; do not ship it.
 - **Weight coverage** (`weight_coverage` in every metrics file; the minimum
   is printed by `build_metrics.py`): the share of the 2024 weight base that is
-  actually present in the month. ALL COUNTRIES runs 0.95–1.00, dipping each
-  January with the HS10 code changes; Russia is the outlier (0.4–0.7). A
-  sudden drop elsewhere means a country file lost months upstream.
+  actually imported in the month. ALL COUNTRIES runs 0.97–0.98 in 2024, 0.94–0.97 in
+  2025 and 0.90–0.95 in 2026, stepping down as HS10 codes are renumbered (about
+  7 of the 10 points missing in October 2026 are retired codes). A sudden drop
+  in one country means its file lost months upstream.
 - The tracker's announced-tariff line may extend months past the TRI lines
   (statutory data is forward-looking; Census-derived columns are nulled past
   the last observed month). Designed behavior, not a bug. The display window
@@ -192,7 +193,7 @@ presents it.
 weight mode the scripts must reproduce `tests/baseline-2026-07/` (the notebook
 pipeline's last outputs, tag `pre-refactor-2026-07`) to 1e-12, and the four
 `.tex` fragments line for line. `tests/test_metrics.py` checks the formulas on
-a toy panel the identity TRI²(all) = Σ share × TRI²(country) on real data, and the
+a toy panel, the identity TRI²(all) = Σ share × TRI²(country) on real data, and the
 decomposition identities on the toy panel and on the committed file.
 
 ---

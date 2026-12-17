@@ -61,18 +61,27 @@ within 0.6 pp. The "four sectors ≈ 50 % of imports" statement is unchanged
 ## Weight coverage under annual weights
 
 `weight_coverage` = weight of goods present in the month / weight of every
-good in the 2024 universe. ALL COUNTRIES: 0.95–1.00 (min 0.949 in January
-2026; each January dips because of the annual HS10 code changes). Most
-countries sit at 0.9–1.0 in July 2026; Russia is the outlier at 0.43–0.68
-(its 2024 trade was already thin and shrank further). Sectors 0.69–1.00,
-end-use categories ≥ 0.94.
+good in the 2024 universe. ALL COUNTRIES: 0.97–0.98 in 2024, 0.94–0.97 in
+2025, 0.90 in July 2026. By country in July 2026 it runs from 0.63 (Russia) to
+0.95 (Vietnam).
+
+*Corrected 2026-12-17.* This note first reported 0.95–1.00. The code counted a
+good as present if it had a row in the month, but Census keeps a zero-value row
+for the rest of any year in which the good was imported. The measures
+themselves were not affected; the coverage, and the `present` numbers below,
+were.
 
 ## Open decision: renormalise over present goods (REFACTOR-PLAN.md §6.1)
 
 Computed with `--renormalize present` and nothing else changed, July 2026:
-ALL COUNTRIES TRI 14.34 → 14.55, mean 7.97 → 8.21; at the peak 22.42 →
-22.58; February 2026 17.48 → 17.85. By country the difference is ≤ 0.6 pp
-except Russia (7.4 → 8.9); by sector ≤ 1.9 pp (Aluminum 44.1 → 46.0, where
-coverage is 0.9). The choice is immaterial for the paper's text and matters
-only for the low-coverage entities; `present` is the cleaner definition, and
-the annual January dips would stop leaking into the series.
+ALL COUNTRIES TRI 14.34 → 15.08, mean 7.97 → 8.81; at the peak 22.42 →
+22.97; February 2026 17.48 → 18.24. By country the difference is up to 1.9 pp
+(Spain, Russia), 1.0 for China, 0.4 for Canada and Mexico; by sector up to
+3.3 pp (Aluminum 44.1 → 47.4), 0.1–0.6 for the four sectors in the text.
+(Corrected 2026-12-17, see above.)
+
+The choice is not immaterial: it moves the headline from 14 to 15. Most of the
+missing weight (7.3 of 9.6 points in July 2026) is HS10 codes that were
+renumbered, not trade that stopped, and `universe` scores it as tariff-free.
+Filling the retired codes with the tariff on the same country × HS6 that month
+gives 14.98, close to `present`, which supports making `present` the default.
