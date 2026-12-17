@@ -1,6 +1,7 @@
 """Import-value weights for the TRI measures.
 
-A weight is the import value of a (country, HS10) good over the weight period.
+A weight is the import value of a (country, good) pair over the weight period;
+what a good is (HS8 by default) is settled when the panel is loaded.
 Weights are kept *unnormalised*; every measure normalises over its own grouping
 (country, sector, end use, or everything), which is what "renormalising the
 weights within the country" means in the paper.
@@ -15,7 +16,7 @@ KEYS = ["CTY_CODE", "I_COMMODITY"]
 
 
 def weight_table(panel: pd.DataFrame, year: int = config.WEIGHT_YEAR, mode: str = config.WEIGHT_MODE_DEFAULT) -> pd.DataFrame:
-    """One row per (country, HS10) with its import value over the weight period.
+    """One row per (country, good) with its import value over the weight period.
 
     ``mode="annual"`` sums calendar-year ``year``. ``mode="january"`` uses
     January of ``year`` only, which is what the notebooks did through 2026-09

@@ -109,10 +109,10 @@ release (~8:30 AM ET). Using `2026-07` as the example month:
   members. Stop and investigate; do not ship it.
 - **Weight coverage** (`weight_coverage` in every metrics file; the minimum
   is printed by `build_metrics.py`): the share of the 2024 weight base that is
-  actually imported in the month. ALL COUNTRIES runs 0.97–0.98 in 2024, 0.94–0.97 in
-  2025 and 0.90–0.95 in 2026, stepping down as HS10 codes are renumbered (about
-  7 of the 10 points missing in October 2026 are retired codes). A sudden drop
-  in one country means its file lost months upstream.
+  actually imported in the month. With HS8 goods ALL COUNTRIES runs 0.97–0.99;
+  Russia is the outlier (0.44 at its lowest). A sudden drop in one country means
+  its file lost months upstream. (With HS10 goods it falls to 0.90 by late 2026,
+  because 2024 weight is stranded on renumbered codes.)
 - The tracker's announced-tariff line may extend months past the TRI lines
   (statutory data is forward-looking; Census-derived columns are nulled past
   the last observed month). Designed behavior, not a bug. The display window
@@ -159,8 +159,8 @@ One definition of everything the measures depend on:
 | module | what it holds |
 |---|---|
 | `tri/config.py` | paths, the 30- and 20-country lists, weight year and mode, sector exclusions, histogram bins, policy-event dates |
-| `tri/load.py` | `load_entity` (one source file, typed), `load_panel` |
-| `tri/weights.py` | `weight_table`: import value per (country, HS10) over the weight period — `annual` (default) or `january` (reproduces the pre-2026-09 notebooks; tests only) |
+| `tri/load.py` | `load_entity` (one source file, typed), `to_goods` (HS10 rows summed into HS8 goods), `load_panel` |
+| `tri/weights.py` | `weight_table`: import value per (country, good) over the weight period — `annual` (default) or `january` (reproduces the pre-2026-09 notebooks; tests only) |
 | `tri/metrics.py` | `country_metrics`, `sector_metrics`, `enduse_metrics`, `histogram_shares`, `sector_shares`, `variance_decomposition`; the formulas are in the docstrings |
 | `tri/tex.py` | the macro and table writers |
 | `tri/plot.py` | policy-event lines, histogram drawing, house style |
@@ -177,10 +177,24 @@ tariffs τ = duties / value:
 
 Weights are import values over calendar 2024 (`config.WEIGHT_YEAR`) and are
 normalised within whatever is being measured — a country, a sector, an end-use
-category, or all 30 countries. The denominator runs over every good that had
-weight in 2024 (`config.RENORMALIZE_DEFAULT = "universe"`; a good absent in
-month *t* counts as tariff-free); `--renormalize present` divides by the
-present goods instead. `weight_coverage` is the ratio of the two.
+category, or all 30 countries. The denominator runs over the goods
+imported in the month (`config.RENORMALIZE_DEFAULT = "present"`);
+`--renormalize universe` divides by every good that had weight in 2024, which
+scores an absent good as tariff-free. `weight_coverage` is the ratio of the two.
+
+A good is an HS8 tariff line by country (`config.GOODS_LEVEL_DEFAULT = "HS8"`;
+`--goods HS10` or `HS6` to change it). The panel file stays HS10; `load_panel`
+sums values and duties to the goods level, so a good's tariff covers all its
+HS10 codes, new and retired alike. Through the 2026-10 tracker the definition
+was `--goods HS10 --renormalize universe`. What the switch moved, ALL COUNTRIES:
+
+| | TRI before | TRI now | mean before | mean now |
+|---|---|---|---|---|
+| Jul 2024 | 6.8 | 6.8 | 2.4 | 2.5 |
+| Oct 2025 | 22.4 | 22.8 | 13.7 | 14.3 |
+| Feb 2026 | 17.5 | 17.9 | 10.4 | 11.2 |
+| Jul 2026 | 14.3 | 14.9 | 8.0 | 8.7 |
+| Oct 2026 | 15.6 | 16.2 | 8.7 | 9.6 |
 
 The decomposition file (`tri/metrics.py: variance_decomposition`) writes
 TRI² = mean² + V in percentage points squared and, for ALL COUNTRIES, splits
@@ -190,7 +204,7 @@ s_c the country's share of the weight base. `TRI-decomposition.ipynb`
 presents it.
 
 **Tests:** `tests/test_reproduce.py` is the refactor gate — in `january`
-weight mode the scripts must reproduce `tests/baseline-2026-07/` (the notebook
+weight mode, with HS10 goods and the universe denominator, the scripts must reproduce `tests/baseline-2026-07/` (the notebook
 pipeline's last outputs, tag `pre-refactor-2026-07`) to 1e-12, and the four
 `.tex` fragments line for line. `tests/test_metrics.py` checks the formulas on
 a toy panel, the identity TRI²(all) = Σ share × TRI²(country) on real data, and the
@@ -240,7 +254,7 @@ is NaN. If a check fails, rerun Stage 2.
 | `data/metrics/enduse.parquet` | month × BEC end use (CONS/CAP/INT), over the 20 partners | `scripts/build_metrics.py` |
 | `data/metrics/histogram.parquet` | month × tariff bin → share of import value (the 30) | `scripts/build_metrics.py` |
 | `data/metrics/decomposition.parquet` | month × country: TRI², mean², variance, variance share, TRI/mean, weight share; the ALL row's variance split between and within countries | `scripts/build_metrics.py` |
-| `data/metrics/metrics-manifest.json` | weight mode, renormalisation, last month, row counts, min coverage | `scripts/build_metrics.py` |
+| `data/metrics/metrics-manifest.json` | weight mode, goods level, renormalisation, last month, row counts, min coverage | `scripts/build_metrics.py` |
 | `paper/results.tex`, `results-sector.tex`, `table.tex`, `table-sector.tex` | the paper's generated pieces | `scripts/build_paper_inputs.py` |
 | `../TRI-tracker/data/tri-all-country-data.parquet` | Daily tariff series feeding the Heroku app | Stage 4 |
 | `../../github/trade-war-redux-2025/country-by-time.csv` | Per-country statutory tariffs (external repo) | Stage 4 input |

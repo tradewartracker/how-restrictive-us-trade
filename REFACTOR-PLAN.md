@@ -176,7 +176,7 @@ Decisions taken 2026-09-08 are marked **decided**.
 | # | behaviour today | reproduce? | then |
 |---|---|---|---|
 | Q1 | weight period is January 2024 | yes (`january` mode) | **decided: switch to annual 2024** (§2.1) |
-| Q2 | goods universe = goods with weight; new goods dropped, vanished goods keep weight in the denominator (i.e. are treated as tariff-free) | yes | report `weight_coverage` first; recommendation is to renormalise over goods present in the month (see §6.1) — decide once coverage is measured on annual weights |
+| Q2 | goods universe = goods with weight; new goods dropped, vanished goods keep weight in the denominator (i.e. are treated as tariff-free) | yes | report `weight_coverage` first; recommendation is to renormalise over goods present in the month (see §6.1) — **decided 2026-12-17: `present`, with goods at HS8** so that renumbered HS10 codes keep their weight (no concordance needed) |
 | Q3 | `CON_VAL_MO == 0` → NaN tariff, silently skipped | yes | keep; count them in `n_goods` diagnostics |
 | Q4 | country table all-countries row = top-20 aggregate | yes (`country-top20.parquet`) | **decided: leave the table as is; the prose will say which aggregate it is** |
 | Q5 | country and sector measures renormalise weights within the country / within the sector (sector over the top-20 countries) | yes | **decided: keep — this is the intended definition** (§6.1) |

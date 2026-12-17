@@ -1,7 +1,8 @@
 {
  "weights": "annual",
  "weight_year": 2024,
- "renormalize": "universe",
+ "goods": "HS8",
+ "renormalize": "present",
  "panel": {
   "start": "2024-01",
   "sources": {
@@ -142,8 +143,8 @@
   "decomposition.parquet": 1054
  },
  "min_weight_coverage": {
-  "country": 0.43410571454667013,
-  "sector": 0.5181370616792528,
-  "enduse": 0.8540385869290065
+  "country": 0.43515353607491103,
+  "sector": 0.5224841789722865,
+  "enduse": 0.9619094823432738
  }
 }

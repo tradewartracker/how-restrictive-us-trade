@@ -1,6 +1,6 @@
 """Stage 2b: every series the paper and the tracker use, from the panel.
 
-    python scripts/build_metrics.py [--weights annual|january]
+    python scripts/build_metrics.py [--goods HS8|HS10|HS6] [--renormalize present|universe] [--weights annual|january]
 
 Writes to data/metrics/:
 
@@ -40,11 +40,13 @@ def main() -> int:
                     help="weight period (january only reproduces the pre-refactor notebooks)")
     ap.add_argument("--renormalize", choices=list(M.RENORMALIZE_MODES), default=config.RENORMALIZE_DEFAULT,
                     help="denominator: every good in the weight period (universe) or the goods present in the month (present)")
+    ap.add_argument("--goods", choices=list(config.GOODS_LEVELS), default=config.GOODS_LEVEL_DEFAULT,
+                    help="what a good is, by country (HS10 with --renormalize universe is the definition through 2026-12)")
     ap.add_argument("--out", type=Path, default=config.METRICS_DIR, help="output directory (default data/metrics)")
     args = ap.parse_args()
 
     t0 = time.time()
-    panel = load_panel()
+    panel = load_panel(goods=args.goods)
     w = weight_table(panel, mode=args.weights)
     out = args.out
     out.mkdir(parents=True, exist_ok=True)
@@ -71,7 +73,7 @@ def main() -> int:
         df.to_parquet(out / name, index=False)
 
     manifest = {
-        "weights": args.weights, "weight_year": config.WEIGHT_YEAR, "renormalize": rn,
+        "weights": args.weights, "weight_year": config.WEIGHT_YEAR, "goods": args.goods, "renormalize": rn,
         "panel": json.loads(config.PANEL_MANIFEST.read_text()) if config.PANEL_MANIFEST.exists() else None,
         "last_month": f"{country['date'].max():%Y-%m}",
         "rows": {k: len(v) for k, v in files.items()},
@@ -84,7 +86,7 @@ def main() -> int:
     (out / "metrics-manifest.json").write_text(json.dumps(manifest, indent=1))
 
     last = country[(country["CTY_CODE"] == "ALL") & (country["date"] == country["date"].max())].iloc[0]
-    print(f"weights={args.weights} renormalize={rn}  months through {manifest['last_month']}  "
+    print(f"goods={args.goods} weights={args.weights} renormalize={rn}  months through {manifest['last_month']}  "
           f"ALL COUNTRIES {last['date']:%Y-%m}: TRI {100*last['sqrtariff']:.1f}  mean {100*last['meanweighted']:.1f}  "
           f"duties/imports {100*last['simplemean']:.1f}  coverage {last['weight_coverage']:.3f}")
     print("min weight coverage:", {k: round(v, 3) for k, v in manifest["min_weight_coverage"].items()})

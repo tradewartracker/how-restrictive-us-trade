@@ -7,12 +7,14 @@ and month-t tariffs τ_g = duties / value:
     meanweighted =       Σ_g w_g τ_g   /  Σ_g w_g        the mean weighted tariff
     simplemean   =       Σ_g duties_g  /  Σ_g value_g    duties / imports
 
-The denominator Σ w_g runs over the *weight universe* of the grouping -- every
-good that had weight in the weight period -- while the numerators can only
-include goods present in month t (an absent good contributes nothing). This is
-exactly what the notebooks did through 2026-09; ``weight_coverage`` reports
-Σ_{present} w / Σ_{universe} w so the gap is visible. A good present in month t
-but without a weight is dropped. A good with zero value in month t has an
+A good is an HS8 tariff line by country (``load_panel`` combines the HS10 codes).
+The numerators can only include goods imported in month t. By default the
+denominator Σ w_g runs over those same goods (``renormalize="present"``), so an
+absent good is left out of both. ``renormalize="universe"`` divides by every good
+that had weight in the weight period instead, which scores an absent good as
+tariff-free; with HS10 goods that is what the notebooks did. ``weight_coverage``
+reports Σ_{present} w / Σ_{universe} w either way. A good present in month t but
+without a weight is dropped. A good with zero value in month t has an
 undefined tariff (NaN if duties are also zero, inf otherwise) and is skipped by
 the sums, again as before. Census carries a good's row at zero value for the
 rest of any year in which it was imported, so these rows are common (about a
@@ -55,7 +57,7 @@ def merged(panel: pd.DataFrame, weights: pd.DataFrame, codes: list[str] | None =
 RENORMALIZE_MODES = ("universe", "present")
 
 
-def _measures(m: pd.DataFrame, weights: pd.DataFrame, by: list[str], renormalize: str = "universe") -> pd.DataFrame:
+def _measures(m: pd.DataFrame, weights: pd.DataFrame, by: list[str], renormalize: str = config.RENORMALIZE_DEFAULT) -> pd.DataFrame:
     """Measures by month × ``by`` (``by`` may be empty for a single aggregate).
 
     ``m`` and ``weights`` must both carry the ``by`` columns; ``weights`` must
@@ -63,7 +65,7 @@ def _measures(m: pd.DataFrame, weights: pd.DataFrame, by: list[str], renormalize
 
     ``renormalize="universe"`` divides by the weight of every good in the weight
     period (a good absent in month t counts as tariff-free; the notebooks'
-    behaviour). ``"present"`` divides by the weight of the goods present in
+    behaviour). ``"present"``, the default, divides by the weight of the goods present in
     month t, so the weights sum to one every month and an absent good is
     treated like the average present good. ``weight_coverage`` is the ratio of
     the two denominators either way.
@@ -98,7 +100,7 @@ def _measures(m: pd.DataFrame, weights: pd.DataFrame, by: list[str], renormalize
 
 # --- country -----------------------------------------------------------------
 def country_metrics(panel: pd.DataFrame, weights: pd.DataFrame, codes: list[str], all_label: str = "ALL COUNTRIES",
-                    renormalize: str = "universe") -> pd.DataFrame:
+                    renormalize: str = config.RENORMALIZE_DEFAULT) -> pd.DataFrame:
     """Per-country measures (weights renormalised within each country) plus the
     aggregate over ``codes`` (weights normalised over all of them)."""
     m = merged(panel, weights, codes)
@@ -129,7 +131,7 @@ def sector_shares(panel: pd.DataFrame, year: int = config.WEIGHT_YEAR) -> pd.Dat
 
 
 def sector_metrics(panel: pd.DataFrame, weights: pd.DataFrame, codes: list[str], hs2: list[str],
-                   renormalize: str = "universe") -> pd.DataFrame:
+                   renormalize: str = config.RENORMALIZE_DEFAULT) -> pd.DataFrame:
     """Measures by month × HS2 over the countries in ``codes``, weights
     normalised within each chapter."""
     m = merged(panel, weights, codes)
@@ -145,7 +147,7 @@ def enduse_map() -> pd.Series:
 
 
 def enduse_metrics(panel: pd.DataFrame, weights: pd.DataFrame, codes: list[str], categories: list[str] = config.ENDUSE_CATEGORIES,
-                   renormalize: str = "universe") -> pd.DataFrame:
+                   renormalize: str = config.RENORMALIZE_DEFAULT) -> pd.DataFrame:
     """Measures by month × BEC end-use category over ``codes``, weights
     normalised within each category. Goods whose HS6 has no mapping are excluded."""
     emap = enduse_map()
@@ -178,7 +180,7 @@ def histogram_shares(panel: pd.DataFrame, weights: pd.DataFrame, codes: list[str
 
 # --- decomposition -------------------------------------------------------------
 def variance_decomposition(country: pd.DataFrame, weights: pd.DataFrame, codes: list[str],
-                           renormalize: str = "universe") -> pd.DataFrame:
+                           renormalize: str = config.RENORMALIZE_DEFAULT) -> pd.DataFrame:
     """TRI² = mean² + variance, month × country, with the aggregate's variance
     split between and within countries.
 

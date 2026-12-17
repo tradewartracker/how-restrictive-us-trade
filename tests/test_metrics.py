@@ -30,7 +30,7 @@ def _toy_panel():
 def test_measures_by_hand():
     p = _toy_panel()
     w = weight_table(p, year=2024, mode="january")
-    out = M.country_metrics(p, w, ["A", "B"]).set_index(["date", "CTY_NAME"])
+    out = M.country_metrics(p, w, ["A", "B"], renormalize="universe").set_index(["date", "CTY_NAME"])
     jan = pd.Timestamp("2024-01-01")
     # Country A, January: goods g1 (τ=.1, w=100) and g2 (τ=0, w=300)
     a = out.loc[(jan, "A")]
@@ -46,6 +46,27 @@ def test_measures_by_hand():
     feb = pd.Timestamp("2024-02-01")
     assert out.loc[(feb, "B"), "weight_coverage"] == pytest.approx(200 / 300)
     assert out.loc[(feb, "B"), "meanweighted"] == pytest.approx(200 * 0.25 / 300)
+
+
+def test_to_goods_survives_renumbering():
+    """An HS10 code retired for a new one under the same HS8 stays one good: it
+    keeps its 2024 weight and takes the tariff the new code pays."""
+    from tri.load import to_goods
+    jan, feb = pd.to_datetime(["2024-01-01", "2024-02-01"])
+    rows = [("8507600020", jan, 100.0, 40.0), ("8507600020", feb, 0.0, 0.0), ("8507600030", feb, 50.0, 5.0),
+            ("8507600090", feb, 50.0, 20.0), ("2208905000", jan, 300.0, 0.0), ("2208905000", feb, 300.0, 0.0)]
+    p = pd.DataFrame(rows, columns=["I_COMMODITY", "time", "CON_VAL_MO", "CAL_DUT_MO"]).assign(CTY_CODE="A", CTY_NAME="A")
+    res = {}
+    for level in ["HS10", "HS8"]:
+        g = to_goods(p, level)
+        assert g["CON_VAL_MO"].sum() == p["CON_VAL_MO"].sum() and g["CAL_DUT_MO"].sum() == p["CAL_DUT_MO"].sum()
+        g = g.assign(HS2=g["I_COMMODITY"].str[:2], HS6=g["I_COMMODITY"].str[:6])
+        res[level] = M.country_metrics(g, weight_table(g, year=2024, mode="january"), ["A"]).set_index(["CTY_CODE", "date"]).loc[("A", feb)]
+    # HS10: the batteries vanish and only the tariff-free good is left
+    assert res["HS10"]["weight_coverage"] == pytest.approx(300 / 400) and res["HS10"]["sqrtariff"] == 0
+    # HS8: one battery good, weight 100, tariff 25 / 100
+    assert res["HS8"]["weight_coverage"] == pytest.approx(1.0)
+    assert res["HS8"]["sqrtariff"] == pytest.approx(np.sqrt(100 * 0.25 ** 2 / 400))
 
 
 def test_zero_import_row_is_absent():
@@ -72,7 +93,7 @@ def test_aggregate_identity_real_data():
     from tri.load import load_panel
     panel = load_panel()
     w = weight_table(panel, mode="annual")
-    out = M.country_metrics(panel, w, config.COUNTRIES_30)
+    out = M.country_metrics(panel, w, config.COUNTRIES_30, renormalize="universe")  # constant country shares
     shares = w[w["CTY_CODE"].isin(config.COUNTRIES_30)].groupby("CTY_CODE", observed=True)["weight"].sum()
     shares = shares / shares.sum()
     assert (out["sqrtariff"] > 0).all() and (out["sqrtariff"] >= out["meanweighted"]).all(), "TRI must be positive and >= the mean"
@@ -86,7 +107,7 @@ def test_aggregate_identity_real_data():
 def test_variance_decomposition_toy():
     p = _toy_panel()
     w = weight_table(p, year=2024, mode="january")
-    d = M.variance_decomposition(M.country_metrics(p, w, ["A", "B"]), w, ["A", "B"])
+    d = M.variance_decomposition(M.country_metrics(p, w, ["A", "B"], renormalize="universe"), w, ["A", "B"], renormalize="universe")
     assert np.allclose(d["tri2"], d["mean2"] + d["variance"])
     allc = d[d["CTY_CODE"] == "ALL"].set_index("date")
     per = d[d["CTY_CODE"] != "ALL"]

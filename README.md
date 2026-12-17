@@ -22,7 +22,7 @@ partners, for the aggregate, by HS2 sector, and by end-use category:
 | **Mean weighted tariff** | $\sum_g w_g \tau_g / \sum_g w_g$ | `meanweighted` |
 | **Duties / imports** | $\sum_g \text{duties}_g / \sum_g \text{value}_g$ | `simplemean` |
 
-where a good $g$ is an HS10 code by country, $\tau_g$ is duties collected
+where a good $g$ is an 8-digit tariff line (HS8) by country, $\tau_g$ is duties collected
 over import value in the month (the *de facto* applied tariff), and the
 weights $w_g$ are the good's import value over calendar 2024, normalised
 within whatever is being measured. The TRI is the uniform tariff with the
@@ -83,10 +83,16 @@ a different weight mode.
   switch and what it moved are recorded in `paper/weights-change-2026-07.md`.
 - **Weights renormalise within the grouping**: a country's TRI uses that
   country's import shares, a sector's TRI the shares within the sector.
-- **The denominator runs over every good that had weight in 2024**; a good
-  absent in a month counts as tariff-free. `weight_coverage` in every metrics
-  file reports how much weight is present. `--renormalize present` divides by
-  the present goods instead.
+- **A good is an HS8 tariff line by country**, built by summing the HS10 data.
+  HS8 is the level at which U.S. rates are set; HS10 codes are renumbered often,
+  which left 10% of the 2024 weight on retired codes by October 2026 and dropped
+  the 5.5% of imports entering under codes with no 2024 weight.
+- **The denominator runs over the goods imported in the month**; a good absent
+  that month is left out. `weight_coverage` in every metrics file reports how
+  much of the 2024 weight is present (about 98% at HS8).
+- Both were switched in December 2026. `python scripts/build_metrics.py --goods
+  HS10 --renormalize universe` gives the earlier definition (HS10 goods, absent
+  goods scored as tariff-free).
 - **Sectors** exclude HS2 27 (petroleum), 71 (precious metals), 98 and 99;
   sector and end-use measures run over the top-20 partners.
 - The country table's "All Countries" row is the top-20 aggregate; the prose

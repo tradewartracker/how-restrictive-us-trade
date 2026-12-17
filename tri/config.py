@@ -42,10 +42,16 @@ WEIGHT_YEAR = 2024
 # "annual": calendar-year import value (what the paper says).
 # "january": January only -- reproduces the notebooks as of 2026-09 (see REFACTOR-PLAN.md §2).
 WEIGHT_MODE_DEFAULT = "annual"
-# Denominator of the weighted measures: "universe" = every good with weight (an
-# absent good counts as tariff-free; the pre-refactor behaviour), "present" =
-# the goods present in the month. See REFACTOR-PLAN.md §6.1.
-RENORMALIZE_DEFAULT = "universe"
+# What a good is (by country). "HS8": the 8-digit tariff line, the level at which
+# U.S. rates are set; the last two digits of an HS10 code are statistical and are
+# renumbered often, which strands 2024 weight on retired codes and leaves the new
+# codes without any. "HS10" reproduces everything through the 2026-10 tracker.
+GOODS_LEVELS = {"HS10": 10, "HS8": 8, "HS6": 6}
+GOODS_LEVEL_DEFAULT = "HS8"
+# Denominator of the weighted measures: "present" = the goods imported in the
+# month; "universe" = every good with weight, so an absent good counts as
+# tariff-free (the default through 2026-12).
+RENORMALIZE_DEFAULT = "present"
 
 SERIES_START = {"country": "2024-01", "sector": "2025-01", "enduse": "2025-01"}
 
