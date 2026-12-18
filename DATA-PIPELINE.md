@@ -213,6 +213,12 @@ pipeline's last outputs, tag `pre-refactor-2026-07`) to 1e-12, and the four
 `.tex` fragments line for line. `tests/test_metrics.py` checks the formulas on
 a toy panel, the identity TRI²(all) = Σ share × TRI²(country) on real data, and the
 decomposition identities on the toy panel and on the committed file.
+`scripts/check_metrics.py` is for changes to the code: it rebuilds the metrics in a
+temporary folder, under the definition the committed manifest records, and compares
+each file with the committed `data/metrics/` by value, so a change that should not
+move numbers must come back "identical" (`--ref <commit>` compares with an earlier
+commit). It is not part of the monthly update, where the rebuild differs from the
+committed copy by design: a new month, and revisions.
 
 ---
 

@@ -37,6 +37,7 @@ scripts/
   build_panel.py          31 input files -> data/panel/tariff-panel.parquet   (once per data vintage, ~6 s)
   build_metrics.py        panel -> data/metrics/*.parquet                     (every series, ~12 s)
   build_paper_inputs.py   metrics -> paper/results*.tex, table*.tex
+  check_metrics.py        after a code change: rebuilds the metrics elsewhere, compares with the committed ones by value
 tests/                    the refactor gate (reproduces tests/baseline-2026-07/) and formula checks
 TRI-all-country.ipynb     read data/metrics, check, draw the histograms and country panels
 TRI-sector.ipynb          ... the sector panels
