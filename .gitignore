@@ -227,3 +227,6 @@ paper/*.synctex
 
 # Regenerable panel built by scripts/build_panel.py (~200 MB); metrics in data/metrics are committed
 data/panel/
+
+# Project status for agents (see AGENTS.md): local working state, not published
+notes/status.md
